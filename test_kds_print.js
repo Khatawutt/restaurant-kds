@@ -396,9 +396,19 @@ async function run() {
   context.closeIncomingModal(false);
   context.renderOrders([resBookingOrder]);
   assert(!document.getElementById('incoming-modal').classList.contains('hidden'), 'new pending reservation auto-opens confirmation modal');
+  const resCardHtml = document.getElementById('orders-container').innerHTML;
+  assert(resCardHtml.includes('พิมพ์คิว') && resCardHtml.includes('ยืนยันรับคิว'), 'reservation card labels print button as พิมพ์คิว and action button as ยืนยันรับคิว');
+  assert(resCardHtml.includes('1. ชื่อ:') && resCardHtml.includes('2. เบอร์โทร:') && resCardHtml.includes('3. วันที่/เวลา:') && resCardHtml.includes('4. การสั่งล่วงหน้า:'), 'reservation card shows all 4 required fields');
   const incBody = document.getElementById('inc-body').innerHTML;
   assert(incBody.includes('คุณมินตรา') && incBody.includes('19:00 - 21:00') && incBody.includes('BOOKING-SLIP-9'), 'confirmation modal shows guest, slot, and slip preview');
+  assert(document.getElementById('inc-accept-btn').innerText.includes('ยืนยันรับคิว'), 'incoming modal confirm button says ยืนยันรับคิว');
   assert(html.includes('id="inc-cancel-btn" class="btn-cancel-tiny"'), 'confirmation modal uses the tiny cancel button');
+
+  // Printing reservation queue slip formats BAR STATION queue ticket with all 4 required fields
+  context.printOrder(0);
+  const resTicket = document.getElementById('print-ticket').innerHTML;
+  assert(resTicket.includes('ใบคิวจองโต๊ะ (BAR STATION)') && resTicket.includes('1. ชื่อ') && resTicket.includes('2. เบอร์โทร') && resTicket.includes('3. วันที่/เวลา') && resTicket.includes('4. การสั่งล่วงหน้า') && resTicket.includes('ใบคิวออกที่ Bar Station'), 'reservation queue print formats Bar Station slip with all 4 fields');
+  listeners.afterprint();
 
   // Confirm accept sends acceptOrder with token & table
   document.getElementById('inc-table-input').value = 'T07';

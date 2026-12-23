@@ -661,7 +661,7 @@
                 <button type="button" id="inc-cancel-btn" class="btn-cancel-tiny" onclick="openSupervisorCancelFromIncoming()" title="ยกเลิก (ต้องระบุสาเหตุและรหัสหัวหน้างาน)">ยกเลิก</button>
                 <div class="inc-foot-right">
                     <button type="button" class="btn btn-print" onclick="closeIncomingModal(true)">พับไว้ก่อน</button>
-                    <button type="button" id="inc-accept-btn" class="btn-accept-hero" onclick="confirmAcceptIncoming()">✓ ยืนยันรับ &amp; ลงคิว</button>
+                    <button type="button" id="inc-accept-btn" class="btn-accept-hero" onclick="confirmAcceptIncoming()">✓ ยืนยันรับคิว</button>
                 </div>
             </div>
         </div>
@@ -726,7 +726,7 @@
         // ลิงก์ Google Sheets ที่เก็บออเดอร์ — ใส่ตรงนี้เพื่อให้ทุกเครื่องใช้ลิงก์เดียวกัน
         // ถ้าเว้นว่าง ปุ่ม "Sheets" จะถามลิงก์ครั้งแรกแล้วจำไว้ในเครื่องนั้น
         const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1cqtqFcxvCM_l6aZpkscfP76ndsg5RyM7Qv92-Qmb_EU/edit?gid=1306309405#gid=1306309405';
-        const RESERVATION_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1T-gB3TEeho61NTtK35bBNTmsML5DL8dm7s956yqu1n8/edit?gid=149730846#gid=149730846';
+        const RESERVATION_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1T-gB3TEeho61NTtK35bBNTmsML5DL8dm7s956yqu1n8/edit?gid=0#gid=0';
         const SHEET_URL_KEY = 'kds_sheet_url';
         // เกณฑ์เวลารอ (นาที): เหลือง = เริ่มช้า, แดง = เกินเวลา, 5 นาที = แจ้งเตือนรอยืนยันความดังสุด 1 นาที
         const WARN_MINUTES = 10;
@@ -984,25 +984,47 @@
             const orderId = String(order.orderId || '');
             const queueNo = String(order.queueNo || '');
             const src = orderSource(order);
+            const isRes = src === 'RESERVATION';
             const meta = bookingMetaOf(order);
             const room = String(order.room || 'ไม่ระบุ');
             const timestamp = String(order.timestamp || order.time || '-');
-            const name = String(order.name || '');
+            const rawName = String(order.name || '');
+            const cleanName = rawName.split(' · โทร ')[0].trim();
+            const phone = String(order.phone || '');
             const ticket = document.getElementById('print-ticket');
             const previousTitle = document.title;
 
-            ticket.innerHTML = `
-                <div class="ticket-header">BAR ORDER COPY${queueNo ? `<br><small>QUEUE ${escapeHtml(queueNo)}</small>` : ''}</div>
-                ${queueNo ? `<div class="ticket-meta"><span>คิว</span><strong>${escapeHtml(queueNo)} (${src === 'RESERVATION' ? 'จองโต๊ะ' : 'โรงแรม'})</strong></div>` : ''}
-                <div class="ticket-meta"><span>ห้อง/โต๊ะ</span><strong>${escapeHtml(room)}${meta && meta.assignedTable ? ` · โต๊ะ ${escapeHtml(meta.assignedTable)}` : ''}</strong></div>
-                ${meta && meta.slot ? `<div class="ticket-meta"><span>รอบจอง</span><strong>${escapeHtml((meta.dmy ? meta.dmy + ' ' : '') + meta.slot)} (${escapeHtml(meta.guests || '')} ท่าน)</strong></div>` : ''}
-                ${orderId ? `<div class="ticket-meta"><span>ออเดอร์</span><strong>${escapeHtml(orderId)}</strong></div>` : ''}
-                <div class="ticket-meta"><span>เวลา</span><span>${escapeHtml(timestamp)}</span></div>
-                ${name ? `<div class="ticket-meta"><span>ชื่อ</span><span>${escapeHtml(name)}</span></div>` : ''}
-                <div class="ticket-items"><strong>รายการสั่งซื้อ</strong><ol>${printableItems(order)}</ol></div>
-                <div class="ticket-note">สำเนาสำหรับ Bar</div>`;
+            if (isRes) {
+                const whenText = meta ? [meta.dmy || meta.iso, meta.slot].filter(Boolean).join(' · ') : '';
+                const preorderText = meta && meta.preorder
+                    ? `สั่งอาหารล่วงหน้า${meta.foodTotal ? ' (฿' + formatMoney(meta.foodTotal) + ')' : ''}${meta.depositAmount ? ' · มัดจำ ฿' + formatMoney(meta.depositAmount) : ''}`
+                    : 'ไม่ได้สั่งอาหารล่วงหน้า (จองโต๊ะอย่างเดียว)';
+                ticket.innerHTML = `
+                    <div class="ticket-header">ใบคิวจองโต๊ะ (BAR STATION)${queueNo ? `<br><small>QUEUE ${escapeHtml(queueNo)}</small>` : ''}</div>
+                    ${queueNo ? `<div class="ticket-meta"><span>เลขคิว</span><strong>${escapeHtml(queueNo)} (จองโต๊ะ)</strong></div>` : ''}
+                    <div class="ticket-meta"><span>รหัสจอง</span><strong>${escapeHtml(room)}${meta && meta.assignedTable ? ` · โต๊ะ ${escapeHtml(meta.assignedTable)}` : ''}</strong></div>
+                    <div class="ticket-meta"><span>1. ชื่อ</span><strong>${escapeHtml(cleanName || '-')}</strong></div>
+                    <div class="ticket-meta"><span>2. เบอร์โทร</span><strong>${escapeHtml(phone || '-')}</strong></div>
+                    <div class="ticket-meta"><span>3. วันที่/เวลา</span><strong>${escapeHtml(whenText || '-')}</strong></div>
+                    <div class="ticket-meta"><span>4. การสั่งล่วงหน้า</span><strong>${escapeHtml(preorderText)}</strong></div>
+                    ${meta && meta.guests ? `<div class="ticket-meta"><span>จำนวน</span><span>${escapeHtml(meta.guests)} ท่าน (${escapeHtml(meta.tables || 1)} โต๊ะ · ${escapeHtml(meta.zone || 'ห้องแอร์')})</span></div>` : ''}
+                    ${meta && meta.special ? `<div class="ticket-meta"><span>พิเศษ</span><span>${escapeHtml(meta.special)}</span></div>` : ''}
+                    <div class="ticket-items"><strong>รายการ</strong><ol>${printableItems(order)}</ol></div>
+                    <div class="ticket-note">ใบคิวออกที่ Bar Station</div>`;
+                document.title = `QUEUE-BAR-${queueNo || orderId || room}`;
+            } else {
+                ticket.innerHTML = `
+                    <div class="ticket-header">BAR ORDER COPY${queueNo ? `<br><small>QUEUE ${escapeHtml(queueNo)}</small>` : ''}</div>
+                    ${queueNo ? `<div class="ticket-meta"><span>คิว</span><strong>${escapeHtml(queueNo)} (โรงแรม)</strong></div>` : ''}
+                    <div class="ticket-meta"><span>ห้อง/โต๊ะ</span><strong>${escapeHtml(room)}</strong></div>
+                    ${orderId ? `<div class="ticket-meta"><span>ออเดอร์</span><strong>${escapeHtml(orderId)}</strong></div>` : ''}
+                    <div class="ticket-meta"><span>เวลา</span><span>${escapeHtml(timestamp)}</span></div>
+                    ${rawName ? `<div class="ticket-meta"><span>ชื่อ</span><span>${escapeHtml(rawName)}</span></div>` : ''}
+                    <div class="ticket-items"><strong>รายการสั่งซื้อ</strong><ol>${printableItems(order)}</ol></div>
+                    <div class="ticket-note">สำเนาสำหรับ Bar</div>`;
+                document.title = `BAR-${queueNo || orderId || room}`;
+            }
 
-            document.title = `BAR-${queueNo || orderId || room}`;
             document.body.classList.add('printing-order');
             window.addEventListener('afterprint', () => {
                 document.body.classList.remove('printing-order');
@@ -1223,10 +1245,13 @@
             const btn = document.getElementById('sync-rsv-btn');
             if (btn) btn.disabled = true;
             try {
-                const res = await fetch(`${SCRIPT_URL}?action=syncReservations&_=${Date.now()}`);
+                const res = await fetch(`${SCRIPT_URL}?action=syncReservations&refresh=1&_=${Date.now()}`);
                 const data = JSON.parse(await res.text());
                 if (data.status !== 'success') throw new Error(translateApiError(data.message) || 'ซิงก์คิวจองไม่สำเร็จ');
-                showKdsToast(data.imported > 0 ? `✓ นำเข้าคิวจองใหม่ ${data.imported} รายการแล้ว` : '✓ คิวจองเป็นข้อมูลล่าสุดแล้ว');
+                const msg = data.imported > 0
+                    ? `✓ นำเข้าคิวจองใหม่ ${data.imported} รายการแล้ว`
+                    : (data.updated > 0 ? `✓ อัปเดตข้อมูลคิวจอง ${data.updated} รายการแล้ว` : '✓ คิวจองเป็นข้อมูลล่าสุดแล้ว');
+                showKdsToast(msg);
                 await fetchOrders();
             } catch (error) {
                 console.error('Sync Reservation Error:', error);
@@ -1296,12 +1321,18 @@
             const meta = bookingMetaOf(order);
             if (!meta) return '';
             const parts = [];
-            if (meta.dmy || meta.iso) parts.push(`<span>วันที่ <b>${escapeHtml(meta.dmy || meta.iso)}</b></span>`);
-            if (meta.slot) parts.push(`<span>รอบ <b>${escapeHtml(meta.slot)}</b></span>`);
+            if (order.name) parts.push(`<span>1. ชื่อ: <b>${escapeHtml(String(order.name).split(' · โทร ')[0])}</b></span>`);
+            if (order.phone) parts.push(`<span>2. เบอร์โทร: <b class="num"><a href="tel:${escapeHtml(order.phone)}" style="color:inherit;text-decoration:none">${escapeHtml(order.phone)}</a></b></span>`);
+            if (meta.dmy || meta.iso || meta.slot) {
+                parts.push(`<span>3. วันที่/เวลา: <b>${escapeHtml([meta.dmy || meta.iso, meta.slot].filter(Boolean).join(' · '))}</b></span>`);
+            }
+            const preorderText = meta.preorder
+                ? `สั่งอาหารล่วงหน้า${meta.foodTotal ? ' (฿' + formatMoney(meta.foodTotal) + ')' : ''}${meta.depositAmount ? ' · มัดจำ ฿' + formatMoney(meta.depositAmount) : ''}`
+                : `ไม่ได้สั่งอาหารล่วงหน้า (ขั้นต่ำ ฿${formatMoney(meta.minSpend || 0)})`;
+            parts.push(`<span>4. การสั่งล่วงหน้า: <b>${escapeHtml(preorderText)}</b></span>`);
             if (meta.guests) parts.push(`<span>จำนวน <b>${escapeHtml(meta.guests)} ท่าน</b>${meta.tables ? ` (${escapeHtml(meta.tables)} โต๊ะ)` : ''}</span>`);
             if (meta.zone) parts.push(`<span>โซน <b>${escapeHtml(meta.zone)}</b></span>`);
             if (meta.assignedTable) parts.push(`<span>โต๊ะ <b>${escapeHtml(meta.assignedTable)}</b></span>`);
-            if (meta.depositAmount) parts.push(`<span>มัดจำ <b>฿${escapeHtml(formatMoney(meta.depositAmount))}</b></span>`);
             if (meta.reference) parts.push(`<span>อ้างอิง <b>${escapeHtml(meta.reference)}</b></span>`);
             if (meta.special) parts.push(`<span>พิเศษ: <b>${escapeHtml(meta.special)}</b></span>`);
             return parts.length ? `<div class="booking-strip">${parts.join('')}</div>` : '';
@@ -1426,10 +1457,12 @@
             }).join('') || '<div class="empty-items">ไม่พบรายการ</div>';
 
             const infoCells = isRes && meta ? `
-                <div><span class="lbl">ชื่อผู้จอง</span><b>${escapeHtml(guest)}</b></div>
-                <div><span class="lbl">เบอร์โทร</span><b class="num">${escapeHtml(phone || '-')}</b></div>
-                <div><span class="lbl">วันและรอบเวลาจอง</span><b>${escapeHtml((meta.dmy || meta.iso || '-') + ' · ' + (meta.slot || '-'))}</b></div>
+                <div><span class="lbl">1. ชื่อผู้จอง</span><b>${escapeHtml(String(guest).split(' · โทร ')[0])}</b></div>
+                <div><span class="lbl">2. เบอร์โทรศัพท์</span><b class="num">${escapeHtml(phone || '-')}</b></div>
+                <div><span class="lbl">3. วันที่ และ เวลาจอง</span><b>${escapeHtml((meta.dmy || meta.iso || '-') + ' · ' + (meta.slot || '-'))}</b></div>
+                <div><span class="lbl">4. การสั่งอาหารล่วงหน้า</span><b>${meta.preorder ? `🍽 สั่งอาหารล่วงหน้า (฿${escapeHtml(formatMoney(meta.foodTotal || 0))})` : `🪑 ไม่ได้สั่งอาหารล่วงหน้า (จองโต๊ะอย่างเดียว)`}</b></div>
                 <div><span class="lbl">จำนวนผู้เข้าใช้บริการ</span><b>${escapeHtml(meta.guests || '-')} ท่าน (${escapeHtml(meta.tables || 1)} โต๊ะ · ${escapeHtml(meta.zone || 'ห้องแอร์')})</b></div>
+                <div><span class="lbl">มัดจำ / ขั้นต่ำ</span><b>${meta.preorder ? `มัดจำ ฿${escapeHtml(formatMoney(meta.depositAmount || 0))}${meta.reference ? ' (' + escapeHtml(meta.reference) + ')' : ''}` : `ชำระที่ร้าน (ขั้นต่ำ ฿${escapeHtml(formatMoney(meta.minSpend || 0))})`}</b></div>
                 ${meta.special ? `<div style="grid-column:1/-1"><span class="lbl">ความต้องการพิเศษ</span><b>${escapeHtml(meta.special)}</b></div>` : ''}
             ` : `
                 <div><span class="lbl">ห้องพัก</span><b>${escapeHtml(roomParts.room)}</b></div>
@@ -1487,7 +1520,7 @@
             const acceptBtn = document.getElementById('inc-accept-btn');
             if (acceptBtn) {
                 acceptBtn.disabled = incomingBusy;
-                acceptBtn.innerText = incomingBusy ? 'กำลังยืนยันรับและออกคิว…' : `✓ ยืนยันรับ & ลงคิว (${isRes ? 'คิว R' : 'คิว H'})`;
+                acceptBtn.innerText = incomingBusy ? 'กำลังยืนยันรับคิว…' : `✓ ยืนยันรับคิว (${isRes ? 'คิว R' : 'คิว H'})`;
             }
             const cancelBtn = document.getElementById('inc-cancel-btn');
             if (cancelBtn) cancelBtn.disabled = incomingBusy;
@@ -1770,11 +1803,14 @@
                 const cancelledItemCount = Array.isArray(order.items) ? order.items.filter(isCancelledItem).length : 0;
                 const isEscalated = escalatedKeys.has(key);
 
+                const meta = bookingMetaOf(order);
                 let primaryButtons = '';
                 if (stLow === 'pending') {
-                    primaryButtons = `<button class="btn btn-done" onclick="openIncomingModal('${escapeHtml(key)}')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : `${ICON_CHECK} ตรวจ &amp; ยืนยันรับ`}</button>`;
+                    primaryButtons = `<button class="btn btn-done" onclick="openIncomingModal('${escapeHtml(key)}')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : `${ICON_CHECK} ยืนยันรับคิว`}</button>`;
                 } else if (stLow === 'scheduled') {
-                    primaryButtons = `<button class="btn btn-send-kitchen" onclick="updateOrderStatus(${index}, 'Preparing')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : '🔥 ส่งเข้าครัวเลย'}</button>`;
+                    primaryButtons = isRes && meta && !meta.preorder
+                        ? `<button class="btn btn-done" onclick="updateOrderStatus(${index}, 'Completed')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : `${ICON_CHECK} ลูกค้ามาถึงแล้ว`}</button>`
+                        : `<button class="btn btn-send-kitchen" onclick="updateOrderStatus(${index}, 'Preparing')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : '🔥 ส่งเข้าครัวเลย'}</button>`;
                 } else if (stLow === 'preparing') {
                     primaryButtons = `
                         <button class="btn btn-ready" onclick="updateOrderStatus(${index}, 'Ready')"${busy ? ' disabled' : ''}>🍽 พร้อมเสิร์ฟ</button>
@@ -1819,7 +1855,7 @@
                             ${!canCancel && legacyCancelRow(order) ? `<button class="btn btn-cancel" onclick="cancelLegacyOrder(${index})" title="ลูกค้าไม่เอาออเดอร์นี้แล้ว"${busy ? ' disabled' : ''}>✕ ยกเลิกออเดอร์</button>` : ''}
                             ${canCancel ? `<button class="btn btn-cancel" onclick="cancelOrder(${index})" title="ยกเลิกได้เมื่อออเดอร์ค้างเกิน 1 ชั่วโมง"${busy ? ' disabled' : ''}>ยกเลิกเมนู</button>` : ''}
                             <button class="btn-cancel-tiny" onclick="openSupervisorCancel('${escapeHtml(key)}')" title="ยกเลิก (ต้องระบุสาเหตุและรหัสหัวหน้างาน)"${busy ? ' disabled' : ''}>ยกเลิก</button>
-                            <button class="btn btn-print" onclick="printOrder(${index})" title="เปิดหน้าต่างพิมพ์ แล้วเลือกเครื่อง Bar">${ICON_PRINT} พิมพ์ Bar</button>
+                            <button class="btn btn-print" onclick="printOrder(${index})" title="${isRes ? 'พิมพ์ใบคิวออกที่ Bar Station' : 'เปิดหน้าต่างพิมพ์ แล้วเลือกเครื่อง Bar'}">${ICON_PRINT} ${isRes ? 'พิมพ์คิว' : 'พิมพ์ Bar'}</button>
                             ${primaryButtons}
                         </div>
                     </div>
