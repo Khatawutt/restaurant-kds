@@ -74,7 +74,7 @@
         .stat.is-late .num { color: var(--late); }
         .stat.clock { min-width: 132px; }
         .stat.clock .num { font-size: 30px; }
-        .stat.clock .live { justify-content: center; white-space: nowrap; }
+        .stat.clock .live { display: flex; justify-content: center; white-space: nowrap; }
 
         .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .tool-btn {
@@ -90,7 +90,7 @@
         .tool-btn svg { width: 16px; height: 16px; }
 
         .live { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
-        .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(94,127,98,.18); }
+        .live-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(94,127,98,.18); }
         .live.is-offline .live-dot { background: var(--late); box-shadow: 0 0 0 3px rgba(181,82,59,.18); }
 
         .alert {
@@ -449,8 +449,8 @@
             body { padding: 12px; }
             .topbar { position: static; }
             .brand-divider, .brand-sub { display: none; }
-            .stats { width: 100%; }
-            .stat { flex: 1; }
+            .stats { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat, .stat.clock { min-width: 0; }
             #orders-container { grid-template-columns: 1fr; }
             .inc-info-grid, .inc-opts { grid-template-columns: 1fr; }
         }
