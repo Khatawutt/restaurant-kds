@@ -28,3 +28,7 @@ Kitchen display for in-room dining orders.
 การยกเลิกรายเมนูและการปิดรอบต้องใช้ค่า Script Property `KDS_ACTION_TOKEN` ของ Apps Script (`OrderSystem.gs` ใน repo in-room-express-grab-go) รหัสนี้ **ไม่ถูกเก็บในซอร์ส** — เครื่อง KDS จะถามรหัสครั้งแรกแล้วจำไว้ใน localStorage ของเครื่องนั้น ถ้ารหัสผิด ระบบจะลบรหัสที่จำไว้และถามใหม่ครั้งถัดไป
 
 Run the local print behavior checks with `node test_kds_print.js`.
+
+## Display theme
+
+The kitchen screen opens in the light MANA theme. The **ธีมมืด** button switches that device to the dark brown and champagne gold theme and remembers the choice in the browser (`kds_theme`). Printed tickets are the same in both themes.
