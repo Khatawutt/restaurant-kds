@@ -270,6 +270,181 @@
         .empty h2 { margin: 26px 0 6px; color: var(--ink); font-weight: 500; font-size: 22px; }
         .empty p { margin: 0; font-size: 15px; }
 
+        /* ---------- Pending banner, 5-min escalation alarm & queue filter bar ---------- */
+        .stat.is-pending { background: var(--warn-bg); border-color: #EBD3A6; cursor: pointer; }
+        .stat.is-pending .num { color: #8A5E12; }
+        .stat.is-alarm { background: var(--late); border-color: var(--late); animation: alarmFlash .75s ease-in-out infinite; cursor: pointer; }
+        .stat.is-alarm .num, .stat.is-alarm .label { color: #fff; }
+        @keyframes alarmFlash { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); box-shadow: 0 0 0 4px rgba(181,82,59,.35); } }
+
+        .pending-banner {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            padding: 12px 18px; margin-bottom: 14px; border-radius: 14px;
+            background: var(--warn-bg); border: 1.5px solid #E3B663; color: #6E470A;
+            box-shadow: 0 8px 22px -14px rgba(138, 94, 18, .45);
+        }
+        .pending-banner.is-alarm {
+            background: #A92C1B; border-color: #7D1B0E; color: #FFF8F6;
+            animation: alarmFlash .75s ease-in-out infinite;
+        }
+        .pending-banner-main { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+        .pending-banner-sub { font-size: 13px; font-weight: 400; opacity: .92; display: block; margin-top: 2px; }
+        .pending-banner .btn-open-inc {
+            height: 40px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer;
+            background: var(--ink-btn); color: var(--pale-gold); font-size: 14px; font-weight: 700;
+        }
+        .pending-banner.is-alarm .btn-open-inc { background: #FFFDF8; color: #A92C1B; }
+
+        .queue-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .qtabs, .src-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .qtab, .src-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            height: 36px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+            background: var(--card); border: 1px solid var(--line); color: var(--body);
+            font-size: 13px; font-weight: 600; transition: all .15s;
+        }
+        .qtab:hover, .src-pill:hover { border-color: var(--gold); }
+        .qtab.is-on { background: var(--ink-btn); border-color: var(--ink-btn); color: var(--pale-gold); }
+        .src-pill.is-on { background: #F5EBD4; border-color: var(--gold); color: var(--ink); }
+        .qtab-cnt {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+            font-size: 11px; font-weight: 700; background: rgba(40,57,55,.1); color: inherit;
+        }
+        .qtab.is-on .qtab-cnt { background: rgba(228,219,192,.22); color: var(--pale-gold); }
+        .qtab.is-urgent .qtab-cnt { background: var(--late); color: #fff; }
+
+        /* ---------- Queue / Source / Status badges on cards ---------- */
+        .card-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+        .q-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 10px; border-radius: 8px; font-size: 15px; font-weight: 700; letter-spacing: .04em;
+            background: var(--ink-btn); color: var(--pale-gold);
+        }
+        .q-badge.is-res { background: #1D4E89; color: #F0F7FF; }
+        .src-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+            background: #F4ECDA; color: #7C5C1D; border: 1px solid #E5D6B2;
+        }
+        .src-badge.is-res { background: #E3EFFC; color: #1B4978; border-color: #BDD5F2; }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+        }
+        .status-pill.st-pending { background: var(--warn-bg); color: #8A5E12; }
+        .status-pill.st-scheduled { background: #E9E6F8; color: #4A3B8F; }
+        .status-pill.st-preparing { background: #E6EEE1; color: #365A3A; }
+        .status-pill.st-ready { background: #D7F0E5; color: #146348; }
+        .order-card.src-reservation::before { background: #2B6CB0; }
+        .order-card.st-pending { border-color: #E3B663; }
+        .order-card.st-pending.is-alarm-order { border-color: #B5523B; box-shadow: 0 0 0 3px rgba(181,82,59,.28); }
+        .booking-strip {
+            margin: 0 18px 10px 22px; padding: 8px 11px; border-radius: 10px;
+            background: #F2F7FD; border: 1px solid #D3E3F7; color: #1F3C5A;
+            font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 12px;
+        }
+        .booking-strip b { font-weight: 700; }
+
+        /* ---------- Buttons: Accept hero, Secondary & Tiny Cancel ---------- */
+        .btn-accept-hero {
+            flex: 1; min-width: 210px; height: 52px; padding: 0 22px; border-radius: 13px; border: 0;
+            background: linear-gradient(180deg, #214B3F, #18382F); color: #F5E8C2;
+            font-size: 17px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 10px 22px -12px rgba(24,56,47,.75); transition: transform .08s, filter .15s;
+        }
+        .btn-accept-hero:hover { filter: brightness(1.08); }
+        .btn-accept-hero:active { transform: scale(.98); }
+        .btn-accept-hero:disabled { opacity: .55; cursor: wait; }
+        .btn-ready { background: #2E6F5E; color: #FFFDF8; }
+        .btn-ready:hover { background: #23584A; }
+        .btn-send-kitchen { background: #1D4E89; color: #F0F7FF; }
+        .btn-send-kitchen:hover { background: #153B68; }
+        /* ปุ่มยกเลิกขนาดเล็กมากตามกติการ้าน เพื่อป้องกันการเผลอกด */
+        .btn-cancel-tiny {
+            display: inline-flex; align-items: center; gap: 3px;
+            height: 24px; padding: 0 7px; border-radius: 6px; cursor: pointer;
+            background: transparent; border: 1px dashed #DFC2B8; color: #9E6A5E;
+            font-size: 11px; font-weight: 500; opacity: .68; transition: opacity .15s, background .15s;
+        }
+        .btn-cancel-tiny:hover { opacity: 1; background: var(--late-bg); color: var(--late); border-style: solid; }
+        .btn-cancel-tiny:disabled { opacity: .4; cursor: wait; }
+
+        /* ---------- Incoming Confirmation Modal & Supervisor Cancel Modal ---------- */
+        .modal-panel.inc-panel { width: min(680px, 100%); border-width: 2px; border-color: var(--gold); }
+        .modal-panel.inc-panel.is-alarm { border-color: #B5523B; box-shadow: 0 0 0 5px rgba(181,82,59,.3), 0 30px 60px -24px rgba(120,24,14,.55); }
+        .inc-alarm-strip {
+            margin: -20px -22px 14px; padding: 10px 20px; background: #A92C1B; color: #FFF8F6;
+            font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            animation: alarmFlash .75s ease-in-out infinite;
+        }
+        .inc-nav { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+        .inc-nav button {
+            height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line);
+            background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .inc-nav button:disabled { opacity: .4; cursor: not-allowed; }
+        .inc-info-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+            margin: 12px 0; padding: 12px; border-radius: 12px; background: #FAF6EC; border: 1px solid var(--line);
+            font-size: 13.5px;
+        }
+        .inc-info-grid .lbl { display: block; font-size: 11px; color: var(--muted); }
+        .inc-info-grid b { color: var(--ink); font-weight: 700; }
+        .inc-slip-box {
+            margin: 10px 0; padding: 10px 12px; border-radius: 12px;
+            background: #fff; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px;
+        }
+        .inc-slip-frame { width: 100%; height: 260px; border: 1px solid var(--line); border-radius: 8px; background: #f8f8f8; }
+        .inc-items-box {
+            margin: 10px 0; padding: 4px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--line);
+            max-height: 240px; overflow: auto;
+        }
+        .inc-opts {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+            padding: 12px; border-radius: 12px; background: #F7F4EB; border: 1px solid var(--line);
+        }
+        .inc-opts.single { grid-template-columns: 1fr; }
+        .inc-field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+        .inc-field input, .inc-field select, .inc-field textarea {
+            width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid #D6CCB3;
+            background: #fff; font-family: inherit; font-size: 14px; color: var(--ink);
+        }
+        .inc-mode-row { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+        .inc-mode-opt {
+            flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px;
+            padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff;
+            cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink);
+        }
+        .inc-mode-opt input { width: auto; accent-color: var(--ink-btn); }
+        .inc-foot {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+            margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+        }
+        .inc-foot-right { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; flex-wrap: wrap; }
+
+        .sup-panel { width: min(480px, 100%); border-color: #E3B5A8; }
+        .sup-summary {
+            padding: 10px 12px; border-radius: 10px; background: var(--late-bg); color: #6E2819;
+            font-size: 13px; margin-bottom: 12px; line-height: 1.5;
+        }
+        .sup-form { display: flex; flex-direction: column; gap: 10px; }
+        .sup-ack {
+            display: flex; align-items: flex-start; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink);
+            padding: 9px 11px; border-radius: 10px; background: #FAF6EC; border: 1px solid var(--line); cursor: pointer;
+        }
+        .sup-ack input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--late); flex-shrink: 0; }
+
+        .kds-toast {
+            position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 80;
+            padding: 10px 20px; border-radius: 999px; background: var(--ink); color: var(--pale-gold);
+            font-size: 14px; font-weight: 600; box-shadow: 0 12px 28px -10px rgba(0,0,0,.45);
+        }
+
         @media (max-width: 760px) {
             body { padding: 12px; }
             .topbar { position: static; }
@@ -277,6 +452,7 @@
             .stats { width: 100%; }
             .stat { flex: 1; }
             #orders-container { grid-template-columns: 1fr; }
+            .inc-info-grid, .inc-opts { grid-template-columns: 1fr; }
         }
 
         /* ---------- Bar print ticket (unchanged layout) ---------- */
@@ -333,11 +509,15 @@
             <div class="brand-divider"></div>
             <div>
                 <h1 class="brand-title caps">Kitchen</h1>
-                <p class="brand-sub">หน้าจอครัว · ออเดอร์ In-Room Dining</p>
+                <p class="brand-sub">หน้าจอครัว · รัชโยธิน (โรงแรม &amp; จองคิว)</p>
             </div>
         </div>
 
         <div class="stats">
+            <div id="pending-confirm-stat" class="stat" onclick="openIncomingModal()" title="คลิกเพื่อเปิดหน้าต่างยืนยันรับ">
+                <span id="pending-confirm-count" class="num">0</span>
+                <span class="label">รอยืนยันรับ</span>
+            </div>
             <div class="stat">
                 <span id="order-count" class="num">0</span>
                 <span class="label">ออเดอร์ค้าง</span>
@@ -356,9 +536,15 @@
             <button id="audio-btn" onclick="enableAudio()" class="tool-btn attention">
                 <span id="audio-icon">🔔</span> <span id="audio-status">เปิดเสียงเตือน</span>
             </button>
+            <button onclick="syncReservationQueue()" id="sync-rsv-btn" title="ดึงคิวจองโต๊ะจาก Google Sheet รัชโยธินทันที" class="tool-btn">
+                <span>🔄</span> <span>ซิงก์คิวจอง</span>
+            </button>
             <button onclick="openSheet()" title="คลิกขวาเพื่อเปลี่ยนลิงก์" oncontextmenu="event.preventDefault(); setSheetUrl()" class="tool-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>
                 <span>Sheets</span>
+            </button>
+            <button onclick="openReservationSheet()" title="เปิดชีตคิวจองโต๊ะสาขารัชโยธิน" class="tool-btn">
+                <span>📅</span> <span>ชีตจองคิว</span>
             </button>
             <button onclick="toggleFullscreen()" title="เต็มจอ" class="tool-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -423,6 +609,108 @@
 
     <div id="connection-error" class="alert hidden"></div>
 
+    <div id="pending-banner" class="pending-banner hidden" role="alert">
+        <div class="pending-banner-main">
+            <span id="pending-banner-icon">🔔</span>
+            <div>
+                <span id="pending-banner-title">มีรายการรอยืนยันรับ</span>
+                <span id="pending-banner-sub" class="pending-banner-sub">กรุณาตรวจสอบและกดยืนยันรับเพื่อลงคิวออเดอร์</span>
+            </div>
+        </div>
+        <button type="button" class="btn-open-inc" onclick="openIncomingModal()">เปิดหน้าต่างยืนยันรับ</button>
+    </div>
+
+    <nav id="queue-bar" class="queue-bar" aria-label="ตัวกรองคิวออเดอร์">
+        <div class="qtabs">
+            <button type="button" id="qtab-all" class="qtab is-on" onclick="setQueueTab('all')">ทั้งหมด <span id="qcnt-all" class="qtab-cnt">0</span></button>
+            <button type="button" id="qtab-pending" class="qtab" onclick="setQueueTab('pending')">🔔 รอยืนยัน <span id="qcnt-pending" class="qtab-cnt">0</span></button>
+            <button type="button" id="qtab-active" class="qtab" onclick="setQueueTab('active')">🔥 คิวกำลังทำ <span id="qcnt-active" class="qtab-cnt">0</span></button>
+            <button type="button" id="qtab-scheduled" class="qtab" onclick="setQueueTab('scheduled')">🗓️ จองล่วงหน้า <span id="qcnt-scheduled" class="qtab-cnt">0</span></button>
+        </div>
+        <div class="src-pills">
+            <button type="button" id="src-ALL" class="src-pill is-on" onclick="setSourceFilter('ALL')">ทุกช่องทาง</button>
+            <button type="button" id="src-HOTEL" class="src-pill" onclick="setSourceFilter('HOTEL')">🏨 โรงแรม (H)</button>
+            <button type="button" id="src-RESERVATION" class="src-pill" onclick="setSourceFilter('RESERVATION')">📅 จองโต๊ะ/คิว (R)</button>
+        </div>
+    </nav>
+
+    <!-- หน้าต่างยืนยันรับออเดอร์ / การจองคิว -->
+    <div id="incoming-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="inc-title">
+        <div class="modal-backdrop" onclick="closeIncomingModal(true)"></div>
+        <div id="inc-panel" class="modal-panel inc-panel">
+            <div id="inc-alarm-strip" class="inc-alarm-strip hidden">
+                <span>🚨 ค้างรอยืนยันเกิน 5 นาที! กำลังส่งเสียงแจ้งเตือนความดังสูงสุด</span>
+                <span id="inc-alarm-countdown" class="num">60s</span>
+            </div>
+            <div class="modal-head">
+                <div style="min-width:0">
+                    <div id="inc-source-badges" class="card-tags"></div>
+                    <h2 id="inc-title">ยืนยันรับรายการใหม่</h2>
+                    <p id="inc-sub"></p>
+                    <div id="inc-nav" class="inc-nav hidden">
+                        <button type="button" id="inc-prev-btn" onclick="stepIncomingModal(-1)">‹ ก่อนหน้า</button>
+                        <span id="inc-counter" style="font-size:12px;color:var(--muted);font-weight:600">1 / 1</span>
+                        <button type="button" id="inc-next-btn" onclick="stepIncomingModal(1)">ถัดไป ›</button>
+                    </div>
+                </div>
+                <button type="button" class="icon-x" onclick="closeIncomingModal(true)" title="พับไว้ก่อน" aria-label="พับหน้าต่างไว้ก่อน">✕</button>
+            </div>
+            <div id="inc-body"></div>
+            <div id="inc-error" class="alert hidden"></div>
+            <div class="inc-foot">
+                <button type="button" id="inc-cancel-btn" class="btn-cancel-tiny" onclick="openSupervisorCancelFromIncoming()" title="ยกเลิก (ต้องระบุสาเหตุและรหัสหัวหน้างาน)">ยกเลิก</button>
+                <div class="inc-foot-right">
+                    <button type="button" class="btn btn-print" onclick="closeIncomingModal(true)">พับไว้ก่อน</button>
+                    <button type="button" id="inc-accept-btn" class="btn-accept-hero" onclick="confirmAcceptIncoming()">✓ ยืนยันรับ &amp; ลงคิว</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าต่างยกเลิกรายการโดยหัวหน้างานรับทราบ -->
+    <div id="supervisor-cancel-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sup-title">
+        <div class="modal-backdrop" onclick="closeSupervisorCancel()"></div>
+        <div class="modal-panel sup-panel">
+            <div class="modal-head">
+                <div>
+                    <div class="room-label" style="color:var(--late)">ต้องได้รับอนุมัติจากหัวหน้างาน</div>
+                    <h2 id="sup-title">ยกเลิกออเดอร์ / การจอง</h2>
+                </div>
+                <button type="button" class="icon-x" onclick="closeSupervisorCancel()" aria-label="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div id="sup-summary" class="sup-summary"></div>
+            <div class="sup-form">
+                <div class="inc-field">
+                    <label for="sup-reason-select">สาเหตุการยกเลิก *</label>
+                    <select id="sup-reason-select"></select>
+                </div>
+                <div class="inc-field">
+                    <label for="sup-reason-detail">รายละเอียดเพิ่มเติม (จำเป็นเมื่อเลือก "อื่นๆ")</label>
+                    <input type="text" id="sup-reason-detail" maxlength="200" placeholder="ระบุรายละเอียดสาเหตุเพิ่มเติม…">
+                </div>
+                <div class="inc-field">
+                    <label for="sup-name-input">ชื่อหัวหน้างานที่รับทราบ *</label>
+                    <input type="text" id="sup-name-input" maxlength="60" placeholder="เช่น ผจก.แนน / หัวหน้ากะ">
+                </div>
+                <label class="sup-ack">
+                    <input type="checkbox" id="sup-ack-checkbox">
+                    <span>หัวหน้างานรับทราบเหตุผลและอนุมัติการยกเลิกรายการนี้แล้ว</span>
+                </label>
+                <div class="inc-field">
+                    <label for="sup-code-input">รหัสหัวหน้างาน (กรอกใหม่ทุกครั้ง) *</label>
+                    <input type="password" id="sup-code-input" autocomplete="off" placeholder="กรอกรหัสหัวหน้างาน">
+                </div>
+            </div>
+            <div id="sup-error" class="alert hidden"></div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-print" onclick="closeSupervisorCancel()">กลับ</button>
+                <button type="button" id="sup-submit-btn" class="btn btn-cancel" onclick="submitSupervisorCancel()">ยืนยันยกเลิก (หัวหน้างาน)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="kds-toast" class="kds-toast hidden"></div>
+
     <main id="orders-container">
         <div class="empty">
             <img src="assets/mana-ratchayothin-gold.png" alt="MANA Ratchayothin">
@@ -438,15 +726,44 @@
         // ลิงก์ Google Sheets ที่เก็บออเดอร์ — ใส่ตรงนี้เพื่อให้ทุกเครื่องใช้ลิงก์เดียวกัน
         // ถ้าเว้นว่าง ปุ่ม "Sheets" จะถามลิงก์ครั้งแรกแล้วจำไว้ในเครื่องนั้น
         const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1cqtqFcxvCM_l6aZpkscfP76ndsg5RyM7Qv92-Qmb_EU/edit?gid=1306309405#gid=1306309405';
+        const RESERVATION_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1T-gB3TEeho61NTtK35bBNTmsML5DL8dm7s956yqu1n8/edit?gid=149730846#gid=149730846';
         const SHEET_URL_KEY = 'kds_sheet_url';
-        // เกณฑ์เวลารอ (นาที): เหลือง = เริ่มช้า, แดง = เกินเวลา
+        // เกณฑ์เวลารอ (นาที): เหลือง = เริ่มช้า, แดง = เกินเวลา, 5 นาที = แจ้งเตือนรอยืนยันความดังสุด 1 นาที
         const WARN_MINUTES = 10;
         const LATE_MINUTES = 20;
+        const UNCONFIRMED_ALARM_MINUTES = 5;
+        const ESCALATION_ALARM_DURATION_MS = 60 * 1000;
+        const DEFAULT_SUPERVISOR_REASONS = [
+            'สลิปไม่ถูกต้อง / ยอดเงินไม่ตรง',
+            'โต๊ะเต็ม / ไม่สามารถรับคิวได้',
+            'วัตถุดิบ / เมนูหมด',
+            'ลูกค้าขอยกเลิกเอง',
+            'ไม่สามารถติดต่อลูกค้าได้',
+            'เกินกำหนดเวลาชำระเงิน',
+            'อื่นๆ'
+        ];
         let previousOrderCount = -1;
         let audioContext = null;
         let pendingOrdersForPrint = [];
         let lastOrders = [];
         let seenOrderKeys = null;
+        let supervisorReasons = DEFAULT_SUPERVISOR_REASONS.slice();
+        let activeQueueTab = 'all';
+        let activeSourceFilter = 'ALL';
+        let incomingModalOpen = false;
+        let incomingDismissedKeys = new Set();
+        let incomingActiveKey = '';
+        let incomingBusy = false;
+        let supCancelTargetKey = '';
+        let supCancelBusy = false;
+        // 5-minute unconfirmed escalation alarm state
+        let alarmActive = false;
+        let alarmEndsAt = 0;
+        let alarmPulseTimer = null;
+        let alarmStopTimer = null;
+        let alarmCountdownTimer = null;
+        let alarmTriggeredKeys = new Set();
+        let toastTimer = null;
         const busyOrderKeys = new Set();
 
         const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -632,11 +949,42 @@
             }).join('');
         }
 
+        function orderSource(order) {
+            return String(order && order.source || '').trim().toUpperCase() === 'RESERVATION' ? 'RESERVATION' : 'HOTEL';
+        }
+
+        function bookingMetaOf(order) {
+            if (!order || !order.bookingMeta) return null;
+            if (typeof order.bookingMeta === 'object') return order.bookingMeta;
+            try { return JSON.parse(String(order.bookingMeta)); } catch (e) { return null; }
+        }
+
+        function drivePreviewUrl(url) {
+            const safe = safeSlipUrl(url);
+            if (!safe) return '';
+            const m = safe.match(/\/file\/d\/([^/?#]+)/);
+            return m ? `https://drive.google.com/file/d/${encodeURIComponent(m[1])}/preview` : '';
+        }
+
+        function showKdsToast(message) {
+            const el = document.getElementById('kds-toast');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.remove('hidden');
+            if (typeof clearTimeout === 'function' && toastTimer) clearTimeout(toastTimer);
+            if (typeof setTimeout === 'function') {
+                toastTimer = setTimeout(() => { el.classList.add('hidden'); }, 3200);
+            }
+        }
+
         function printOrder(index) {
             const order = pendingOrdersForPrint[index];
             if (!order) return;
 
             const orderId = String(order.orderId || '');
+            const queueNo = String(order.queueNo || '');
+            const src = orderSource(order);
+            const meta = bookingMetaOf(order);
             const room = String(order.room || 'ไม่ระบุ');
             const timestamp = String(order.timestamp || order.time || '-');
             const name = String(order.name || '');
@@ -644,15 +992,17 @@
             const previousTitle = document.title;
 
             ticket.innerHTML = `
-                <div class="ticket-header">BAR ORDER COPY</div>
-                <div class="ticket-meta"><span>ห้อง/โต๊ะ</span><strong>${escapeHtml(room)}</strong></div>
+                <div class="ticket-header">BAR ORDER COPY${queueNo ? `<br><small>QUEUE ${escapeHtml(queueNo)}</small>` : ''}</div>
+                ${queueNo ? `<div class="ticket-meta"><span>คิว</span><strong>${escapeHtml(queueNo)} (${src === 'RESERVATION' ? 'จองโต๊ะ' : 'โรงแรม'})</strong></div>` : ''}
+                <div class="ticket-meta"><span>ห้อง/โต๊ะ</span><strong>${escapeHtml(room)}${meta && meta.assignedTable ? ` · โต๊ะ ${escapeHtml(meta.assignedTable)}` : ''}</strong></div>
+                ${meta && meta.slot ? `<div class="ticket-meta"><span>รอบจอง</span><strong>${escapeHtml((meta.dmy ? meta.dmy + ' ' : '') + meta.slot)} (${escapeHtml(meta.guests || '')} ท่าน)</strong></div>` : ''}
                 ${orderId ? `<div class="ticket-meta"><span>ออเดอร์</span><strong>${escapeHtml(orderId)}</strong></div>` : ''}
                 <div class="ticket-meta"><span>เวลา</span><span>${escapeHtml(timestamp)}</span></div>
                 ${name ? `<div class="ticket-meta"><span>ชื่อ</span><span>${escapeHtml(name)}</span></div>` : ''}
                 <div class="ticket-items"><strong>รายการสั่งซื้อ</strong><ol>${printableItems(order)}</ol></div>
                 <div class="ticket-note">สำเนาสำหรับ Bar</div>`;
 
-            document.title = `BAR-${orderId || room}`;
+            document.title = `BAR-${queueNo || orderId || room}`;
             document.body.classList.add('printing-order');
             window.addEventListener('afterprint', () => {
                 document.body.classList.remove('printing-order');
@@ -662,24 +1012,33 @@
             window.print();
         }
 
+        function ensureAudioContext() {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioContext) audioContext = new Ctx();
+            if (audioContext.state === 'suspended' && typeof audioContext.resume === 'function') {
+                audioContext.resume();
+            }
+            return audioContext;
+        }
+
         function playChimeSound() {
             try {
-                if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioContext.state === 'suspended') audioContext.resume();
-
-                const now = audioContext.currentTime;
-                const osc = audioContext.createOscillator();
-                const gain = audioContext.createGain();
+                const ctx = ensureAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
 
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(587.33, now); // D5
                 osc.frequency.setValueAtTime(880, now + 0.15); // A5
 
-                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.setValueAtTime(0.45, now);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
 
                 osc.connect(gain);
-                gain.connect(audioContext.destination);
+                gain.connect(ctx.destination);
 
                 osc.start(now);
                 osc.stop(now + 0.8);
@@ -688,9 +1047,140 @@
             }
         }
 
+        // เสียงแจ้งเตือนฉุกเฉินความดังสูงสุด (Gain = 1.0 + Compressor) สำหรับรายการรอยืนยันเกิน 5 นาที
+        function playUrgentAlarmBurst() {
+            try {
+                const ctx = ensureAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                let dest = ctx.destination;
+                if (typeof ctx.createDynamicsCompressor === 'function') {
+                    const comp = ctx.createDynamicsCompressor();
+                    comp.threshold.setValueAtTime(-6, now);
+                    comp.ratio.setValueAtTime(12, now);
+                    comp.connect(ctx.destination);
+                    dest = comp;
+                }
+                const master = ctx.createGain();
+                master.gain.setValueAtTime(1.0, now);
+                master.connect(dest);
+
+                const osc1 = ctx.createOscillator();
+                const osc2 = ctx.createOscillator();
+                osc1.type = 'square';
+                osc2.type = 'sawtooth';
+                // สัญญาณไซเรน 2 ความถี่สลับจังหวะสูง-ต่ำให้ได้ยินชัดทั่วครัว
+                osc1.frequency.setValueAtTime(980, now);
+                osc1.frequency.setValueAtTime(1480, now + 0.18);
+                osc1.frequency.setValueAtTime(980, now + 0.36);
+                osc1.frequency.setValueAtTime(1760, now + 0.54);
+
+                osc2.frequency.setValueAtTime(490, now);
+                osc2.frequency.setValueAtTime(740, now + 0.18);
+                osc2.frequency.setValueAtTime(490, now + 0.36);
+                osc2.frequency.setValueAtTime(880, now + 0.54);
+
+                const g1 = ctx.createGain();
+                const g2 = ctx.createGain();
+                g1.gain.setValueAtTime(1.0, now);
+                g1.gain.exponentialRampToValueAtTime(0.01, now + 0.72);
+                g2.gain.setValueAtTime(0.85, now);
+                g2.gain.exponentialRampToValueAtTime(0.01, now + 0.72);
+
+                osc1.connect(g1); g1.connect(master);
+                osc2.connect(g2); g2.connect(master);
+
+                osc1.start(now); osc2.start(now);
+                osc1.stop(now + 0.73); osc2.stop(now + 0.73);
+            } catch (e) {
+                console.error("Urgent Alarm Audio Error:", e);
+            }
+        }
+
+        function updateAlarmUi() {
+            const leftSec = alarmActive ? Math.max(0, Math.ceil((alarmEndsAt - Date.now()) / 1000)) : 0;
+            const strip = document.getElementById('inc-alarm-strip');
+            const panel = document.getElementById('inc-panel');
+            const cd = document.getElementById('inc-alarm-countdown');
+            if (strip) strip.classList.toggle('hidden', !alarmActive);
+            if (panel) panel.classList.toggle('is-alarm', alarmActive);
+            if (cd) cd.innerText = `${leftSec}s`;
+            const banner = document.getElementById('pending-banner');
+            if (banner) banner.classList.toggle('is-alarm', alarmActive);
+            const stat = document.getElementById('pending-confirm-stat');
+            if (stat) stat.classList.toggle('is-alarm', alarmActive);
+            if (alarmActive) {
+                const sub = document.getElementById('pending-banner-sub');
+                if (sub) sub.innerText = `ส่งเสียงเตือนความดังสูงสุดต่อเนื่อง 1 นาที (เหลือ ${leftSec} วินาที) — กดยืนยันรับเพื่อหยุดเสียง`;
+            }
+        }
+
+        function stopEscalationAlarm() {
+            alarmActive = false;
+            alarmEndsAt = 0;
+            if (typeof clearInterval === 'function' && alarmPulseTimer) clearInterval(alarmPulseTimer);
+            if (typeof clearInterval === 'function' && alarmCountdownTimer) clearInterval(alarmCountdownTimer);
+            if (typeof clearTimeout === 'function' && alarmStopTimer) clearTimeout(alarmStopTimer);
+            alarmPulseTimer = null;
+            alarmCountdownTimer = null;
+            alarmStopTimer = null;
+            updateAlarmUi();
+        }
+
+        function startEscalationAlarm(triggerKeys) {
+            if (Array.isArray(triggerKeys)) triggerKeys.forEach(k => alarmTriggeredKeys.add(k));
+            stopEscalationAlarm();
+            alarmActive = true;
+            alarmEndsAt = Date.now() + ESCALATION_ALARM_DURATION_MS;
+            playUrgentAlarmBurst();
+            updateAlarmUi();
+            if (typeof setInterval === 'function') {
+                alarmPulseTimer = setInterval(() => {
+                    if (!alarmActive || Date.now() >= alarmEndsAt) { stopEscalationAlarm(); return; }
+                    playUrgentAlarmBurst();
+                }, 800);
+                alarmCountdownTimer = setInterval(() => {
+                    if (!alarmActive || Date.now() >= alarmEndsAt) { stopEscalationAlarm(); return; }
+                    updateAlarmUi();
+                }, 1000);
+            }
+            if (typeof setTimeout === 'function') {
+                alarmStopTimer = setTimeout(() => { stopEscalationAlarm(); }, ESCALATION_ALARM_DURATION_MS);
+            }
+        }
+
+        function checkUnconfirmedEscalation(unconfirmedOrders, now) {
+            const nowMs = now.getTime();
+            const overdue = [];
+            const activeUnconfirmedKeys = new Set();
+            unconfirmedOrders.forEach(order => {
+                const key = orderKey(order);
+                activeUnconfirmedKeys.add(key);
+                const placed = parseOrderTime(order.createdAt || order.timestamp || order.time);
+                if (placed && (nowMs - placed.getTime()) >= UNCONFIRMED_ALARM_MINUTES * 60000) {
+                    overdue.push({ order, key, ageMs: nowMs - placed.getTime() });
+                }
+            });
+            // ล้างรายการที่กดยืนยันหรือยกเลิกไปแล้วออกจากชุดที่เคยแจ้งเตือน
+            Array.from(alarmTriggeredKeys).forEach(k => { if (!activeUnconfirmedKeys.has(k)) alarmTriggeredKeys.delete(k); });
+            if (!overdue.length) {
+                if (alarmActive) stopEscalationAlarm();
+                return [];
+            }
+            overdue.sort((a, b) => b.ageMs - a.ageMs);
+            const newlyEscalated = overdue.filter(x => !alarmTriggeredKeys.has(x.key));
+            if (newlyEscalated.length) {
+                // บังคับเด้งหน้าต่างยืนยันรับกลับมาเมื่อเกิน 5 นาที
+                incomingDismissedKeys.delete(newlyEscalated[0].key);
+                incomingActiveKey = newlyEscalated[0].key;
+                incomingModalOpen = true;
+                startEscalationAlarm(newlyEscalated.map(x => x.key));
+            }
+            return overdue.map(x => x.key);
+        }
+
         function enableAudio() {
-            if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            audioContext.resume();
+            ensureAudioContext();
             playChimeSound();
 
             document.getElementById('audio-btn').className = 'tool-btn is-on';
@@ -725,6 +1215,27 @@
             if (url) window.open(url, '_blank', 'noopener');
         }
 
+        function openReservationSheet() {
+            window.open(RESERVATION_SHEET_URL, '_blank', 'noopener');
+        }
+
+        async function syncReservationQueue() {
+            const btn = document.getElementById('sync-rsv-btn');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=syncReservations&_=${Date.now()}`);
+                const data = JSON.parse(await res.text());
+                if (data.status !== 'success') throw new Error(translateApiError(data.message) || 'ซิงก์คิวจองไม่สำเร็จ');
+                showKdsToast(data.imported > 0 ? `✓ นำเข้าคิวจองใหม่ ${data.imported} รายการแล้ว` : '✓ คิวจองเป็นข้อมูลล่าสุดแล้ว');
+                await fetchOrders();
+            } catch (error) {
+                console.error('Sync Reservation Error:', error);
+                setConnectionError(error.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
         function setConnectionError(message) {
             const el = document.getElementById('connection-error');
             el.textContent = message ? `⚠️ เชื่อมต่อระบบออเดอร์ไม่ได้: ${message}` : '';
@@ -747,6 +1258,9 @@
 
                 if (data.status === 'success') {
                     setConnectionError('');
+                    if (Array.isArray(data.supervisorCancelReasonOptions) && data.supervisorCancelReasonOptions.length) {
+                        supervisorReasons = data.supervisorCancelReasonOptions;
+                    }
                     renderOrders(data.orders);
                 } else {
                     throw new Error(data.message || 'Apps Script ตอบกลับว่าไม่สำเร็จ');
@@ -762,53 +1276,489 @@
             const payment = String(order.payment || '');
             if (slipUrl) return `<a href="${escapeHtml(slipUrl)}" target="_blank" rel="noopener" class="badge badge-slip">🧾 ดูสลิป</a>`;
             if (/alipay/i.test(payment)) return `<span class="badge badge-room">Alipay: ชำระที่ห้อง</span>`;
-            if (/restaurant/i.test(payment)) return `<span class="badge badge-shop">💵 ชำระที่ร้าน</span>`;
+            if (/pay on delivery|collect at room|ส่งถึงห้อง/i.test(payment)) return `<span class="badge badge-room">🚚 ชำระเมื่อส่งถึงห้อง</span>`;
+            if (/มัดจำ|จองโต๊ะ/i.test(payment)) return `<span class="badge badge-shop">📅 ${escapeHtml(payment.length > 34 ? payment.slice(0, 34) + '…' : payment)}</span>`;
+            if (/restaurant|ชำระที่ร้าน/i.test(payment)) return `<span class="badge badge-shop">💵 ชำระที่ร้าน</span>`;
             if (order.orderId && Object.prototype.hasOwnProperty.call(order, 'slip')) return `<span class="badge badge-missing">ไม่มีสลิป</span>`;
             return '';
+        }
+
+        function statusLabelHtml(status) {
+            const low = String(status || '').trim().toLowerCase();
+            if (low === 'pending') return '<span class="status-pill st-pending">🔔 รอยืนยันรับ</span>';
+            if (low === 'scheduled') return '<span class="status-pill st-scheduled">🗓️ จองล่วงหน้า</span>';
+            if (low === 'preparing') return '<span class="status-pill st-preparing">🔥 กำลังทำ</span>';
+            if (low === 'ready') return '<span class="status-pill st-ready">🍽 พร้อมเสิร์ฟ</span>';
+            return '';
+        }
+
+        function bookingStripHtml(order) {
+            const meta = bookingMetaOf(order);
+            if (!meta) return '';
+            const parts = [];
+            if (meta.dmy || meta.iso) parts.push(`<span>วันที่ <b>${escapeHtml(meta.dmy || meta.iso)}</b></span>`);
+            if (meta.slot) parts.push(`<span>รอบ <b>${escapeHtml(meta.slot)}</b></span>`);
+            if (meta.guests) parts.push(`<span>จำนวน <b>${escapeHtml(meta.guests)} ท่าน</b>${meta.tables ? ` (${escapeHtml(meta.tables)} โต๊ะ)` : ''}</span>`);
+            if (meta.zone) parts.push(`<span>โซน <b>${escapeHtml(meta.zone)}</b></span>`);
+            if (meta.assignedTable) parts.push(`<span>โต๊ะ <b>${escapeHtml(meta.assignedTable)}</b></span>`);
+            if (meta.depositAmount) parts.push(`<span>มัดจำ <b>฿${escapeHtml(formatMoney(meta.depositAmount))}</b></span>`);
+            if (meta.reference) parts.push(`<span>อ้างอิง <b>${escapeHtml(meta.reference)}</b></span>`);
+            if (meta.special) parts.push(`<span>พิเศษ: <b>${escapeHtml(meta.special)}</b></span>`);
+            return parts.length ? `<div class="booking-strip">${parts.join('')}</div>` : '';
+        }
+
+        function setQueueTab(tab) {
+            activeQueueTab = tab;
+            renderOrders(lastOrders);
+        }
+
+        function setSourceFilter(src) {
+            activeSourceFilter = src;
+            renderOrders(lastOrders);
+        }
+
+        function unconfirmedPendingOrders() {
+            return (lastOrders || []).filter(order => String(order.status || '').trim().toLowerCase() === 'pending');
+        }
+
+        function defaultTargetStatusFor(order) {
+            if (orderSource(order) !== 'RESERVATION') return 'Preparing';
+            const meta = bookingMetaOf(order);
+            if (meta && meta.tableOnly) return 'Scheduled';
+            const sched = String(order.scheduledFor || '').trim();
+            const m = sched.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})/);
+            if (m) {
+                const targetMs = new Date(`${m[1]}T${pad2(m[2])}:${m[3]}:00+07:00`).getTime();
+                if (isFinite(targetMs) && targetMs - Date.now() > 30 * 60000) return 'Scheduled';
+            }
+            return 'Preparing';
+        }
+
+        function openIncomingModal(key) {
+            const pending = unconfirmedPendingOrders();
+            if (!pending.length) {
+                closeIncomingModal(false);
+                return;
+            }
+            if (key) {
+                incomingActiveKey = key;
+                incomingDismissedKeys.delete(key);
+            } else if (!pending.some(o => orderKey(o) === incomingActiveKey)) {
+                incomingActiveKey = orderKey(pending[0]);
+            }
+            incomingModalOpen = true;
+            renderIncomingModal();
+        }
+
+        function closeIncomingModal(minimize) {
+            if (minimize) {
+                unconfirmedPendingOrders().forEach(o => incomingDismissedKeys.add(orderKey(o)));
+            }
+            incomingModalOpen = false;
+            const modal = document.getElementById('incoming-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function stepIncomingModal(delta) {
+            const pending = unconfirmedPendingOrders();
+            if (pending.length <= 1) return;
+            let idx = pending.findIndex(o => orderKey(o) === incomingActiveKey);
+            if (idx < 0) idx = 0;
+            idx = (idx + delta + pending.length) % pending.length;
+            incomingActiveKey = orderKey(pending[idx]);
+            renderIncomingModal();
+        }
+
+        function setIncomingError(message) {
+            const el = document.getElementById('inc-error');
+            if (!el) return;
+            el.textContent = message ? `⚠️ ${message}` : '';
+            el.classList.toggle('hidden', !message);
+        }
+
+        function renderIncomingModal() {
+            const modal = document.getElementById('incoming-modal');
+            if (!modal) return;
+            const pending = unconfirmedPendingOrders();
+            if (!pending.length || !incomingModalOpen) {
+                modal.classList.add('hidden');
+                return;
+            }
+            let idx = pending.findIndex(o => orderKey(o) === incomingActiveKey);
+            if (idx < 0) { idx = 0; incomingActiveKey = orderKey(pending[0]); }
+            const order = pending[idx];
+            const src = orderSource(order);
+            const isRes = src === 'RESERVATION';
+            const meta = bookingMetaOf(order);
+            const now = new Date();
+            const wait = waitInfo(order, now);
+            const roomParts = splitRoom(order.room);
+            const guest = String(order.name || roomParts.guest || '-');
+            const phone = String(order.phone || '');
+            const slipUrl = safeSlipUrl(order.slip);
+            const previewUrl = drivePreviewUrl(order.slip);
+            const defaultTarget = defaultTargetStatusFor(order);
+
+            modal.classList.remove('hidden');
+            updateAlarmUi();
+
+            const badges = document.getElementById('inc-source-badges');
+            if (badges) {
+                badges.innerHTML = `<span class="src-badge${isRes ? ' is-res' : ''}">${isRes ? '📅 จองคิว / จองโต๊ะ · รัชโยธิน' : '🏨 ออเดอร์โรงแรม (In-Room)'}</span>`
+                    + (wait.minutes != null ? `<span class="timer level-${wait.minutes >= UNCONFIRMED_ALARM_MINUTES ? 'late' : wait.level}">${formatWait(wait.minutes)}</span>` : '');
+            }
+            const title = document.getElementById('inc-title');
+            if (title) title.innerText = isRes ? `ยืนยันการจอง ${meta && meta.bookingCode ? meta.bookingCode : roomParts.room}` : `ยืนยันรับออเดอร์ห้อง ${roomParts.room}`;
+            const sub = document.getElementById('inc-sub');
+            if (sub) sub.innerText = `เวลาส่งคำสั่ง ${wait.placed ? formatClock(wait.placed) : String(order.time || order.timestamp || '-')}${order.orderId ? ` · #${order.orderId}` : ''}`;
+
+            const nav = document.getElementById('inc-nav');
+            if (nav) nav.classList.toggle('hidden', pending.length <= 1);
+            const cnt = document.getElementById('inc-counter');
+            if (cnt) cnt.innerText = `รอยืนยัน ${idx + 1} / ${pending.length}`;
+
+            const itemsHtml = menuItemsForDisplay(order).map(item => {
+                const parts = splitItemName(item.name);
+                return `<div class="menu-item-row">
+                    <span class="item-name">${escapeHtml(parts.main)}${parts.english ? `<span class="item-en">${escapeHtml(parts.english)}</span>` : ''}${parts.note ? `<span class="item-note">✎ ${escapeHtml(parts.note)}</span>` : ''}</span>
+                    ${item.quantity ? `<strong class="qty num${item.quantity === 1 ? ' is-one' : ''}">×${item.quantity}</strong>` : ''}
+                </div>`;
+            }).join('') || '<div class="empty-items">ไม่พบรายการ</div>';
+
+            const infoCells = isRes && meta ? `
+                <div><span class="lbl">ชื่อผู้จอง</span><b>${escapeHtml(guest)}</b></div>
+                <div><span class="lbl">เบอร์โทร</span><b class="num">${escapeHtml(phone || '-')}</b></div>
+                <div><span class="lbl">วันและรอบเวลาจอง</span><b>${escapeHtml((meta.dmy || meta.iso || '-') + ' · ' + (meta.slot || '-'))}</b></div>
+                <div><span class="lbl">จำนวนผู้เข้าใช้บริการ</span><b>${escapeHtml(meta.guests || '-')} ท่าน (${escapeHtml(meta.tables || 1)} โต๊ะ · ${escapeHtml(meta.zone || 'ห้องแอร์')})</b></div>
+                ${meta.special ? `<div style="grid-column:1/-1"><span class="lbl">ความต้องการพิเศษ</span><b>${escapeHtml(meta.special)}</b></div>` : ''}
+            ` : `
+                <div><span class="lbl">ห้องพัก</span><b>${escapeHtml(roomParts.room)}</b></div>
+                <div><span class="lbl">ชื่อผู้เข้าพัก</span><b>${escapeHtml(guest)}</b></div>
+                ${phone ? `<div><span class="lbl">เบอร์โทร</span><b class="num">${escapeHtml(phone)}</b></div>` : ''}
+                <div><span class="lbl">ช่องทางชำระเงิน</span><b>${escapeHtml(order.payment || '-')}</b></div>
+            `;
+
+            const slipHtml = slipUrl ? `
+                <div class="inc-slip-box">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                        <strong style="font-size:13px;color:var(--ink)">🧾 สลิปการโอนเงินแนบมาพร้อมคำสั่ง</strong>
+                        <a href="${escapeHtml(slipUrl)}" target="_blank" rel="noopener" class="badge badge-slip">เปิดดูสลิปเต็มจอ ↗</a>
+                    </div>
+                    ${previewUrl ? `<iframe class="inc-slip-frame" src="${escapeHtml(previewUrl)}" title="พรีวิวสลิปโอนเงิน" loading="lazy"></iframe>` : ''}
+                </div>` : (isRes && meta && meta.preorder ? `
+                <div class="inc-slip-box">
+                    <div style="font-size:13px;color:var(--ink)"><b>มัดจำที่แจ้งโอน:</b> ฿${escapeHtml(formatMoney(meta.depositAmount || 0))}${meta.reference ? ` · <b>อ้างอิง:</b> ${escapeHtml(meta.reference)}` : ''} <span class="badge badge-missing">ยังไม่ได้แนบรูปสลิป</span></div>
+                </div>` : '');
+
+            const optsHtml = isRes ? `
+                <div class="inc-opts">
+                    <div class="inc-mode-row">
+                        <label class="inc-mode-opt"><input type="radio" name="inc-target-mode" value="Preparing"${defaultTarget === 'Preparing' ? ' checked' : ''}> 🔥 ลงคิวครัวทำทันที (คิว R)</label>
+                        <label class="inc-mode-opt"><input type="radio" name="inc-target-mode" value="Scheduled"${defaultTarget === 'Scheduled' ? ' checked' : ''}> 🗓️ ลงคิวจองล่วงหน้า รอเวลานัด (คิว R)</label>
+                    </div>
+                    <div class="inc-field">
+                        <label for="inc-table-input">ระบุเลขโต๊ะ (ไม่บังคับ)</label>
+                        <input type="text" id="inc-table-input" maxlength="20" placeholder="เช่น T05" value="${escapeHtml(meta && meta.assignedTable || '')}">
+                    </div>
+                    <div class="inc-field">
+                        <label for="inc-note-input">หมายเหตุถึงครัว (ไม่บังคับ)</label>
+                        <input type="text" id="inc-note-input" maxlength="120" placeholder="เช่น เตรียมอาหารก่อนถึงเวลา 15 นาที">
+                    </div>
+                </div>` : `
+                <div class="inc-opts single">
+                    <div class="inc-field">
+                        <label for="inc-note-input">หมายเหตุถึงครัว (ไม่บังคับ)</label>
+                        <input type="text" id="inc-note-input" maxlength="120" placeholder="บันทึกเพิ่มเติมก่อนลงคิว H">
+                    </div>
+                </div>`;
+
+            const body = document.getElementById('inc-body');
+            if (body) {
+                body.innerHTML = `
+                    <div class="inc-info-grid">${infoCells}</div>
+                    ${slipHtml}
+                    <div class="inc-items-box">${itemsHtml}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 4px">
+                        <span style="font-size:13px;color:var(--muted)">${isRes && meta && !meta.preorder ? `ยอดขั้นต่ำที่ร้าน ฿${escapeHtml(formatMoney(meta.minSpend || 0))}` : 'ยอดรวมออเดอร์'}</span>
+                        <span class="price num"><small>฿</small>${escapeHtml(formatPrice(order.price))}</span>
+                    </div>
+                    ${optsHtml}`;
+            }
+            const acceptBtn = document.getElementById('inc-accept-btn');
+            if (acceptBtn) {
+                acceptBtn.disabled = incomingBusy;
+                acceptBtn.innerText = incomingBusy ? 'กำลังยืนยันรับและออกคิว…' : `✓ ยืนยันรับ & ลงคิว (${isRes ? 'คิว R' : 'คิว H'})`;
+            }
+            const cancelBtn = document.getElementById('inc-cancel-btn');
+            if (cancelBtn) cancelBtn.disabled = incomingBusy;
+        }
+
+        async function confirmAcceptIncoming() {
+            if (incomingBusy) return;
+            const pending = unconfirmedPendingOrders();
+            const order = pending.find(o => orderKey(o) === incomingActiveKey) || pending[0];
+            if (!order) { closeIncomingModal(false); return; }
+
+            const token = getActionToken();
+            if (!token) return;
+
+            let targetStatus = 'Preparing';
+            if (orderSource(order) === 'RESERVATION' && typeof document.querySelector === 'function') {
+                const picked = document.querySelector('input[name="inc-target-mode"]:checked');
+                if (picked && picked.value === 'Scheduled') targetStatus = 'Scheduled';
+            }
+            const tableEl = document.getElementById('inc-table-input');
+            const noteEl = document.getElementById('inc-note-input');
+            const assignedTable = tableEl && tableEl.value ? String(tableEl.value).trim() : '';
+            const kitchenNote = noteEl && noteEl.value ? String(noteEl.value).trim() : '';
+
+            incomingBusy = true;
+            setIncomingError('');
+            renderIncomingModal();
+            try {
+                const result = await postAction({
+                    action: 'acceptOrder',
+                    orderId: String(order.orderId || ''),
+                    rowIndex: Number(order.rowIndex) || undefined,
+                    targetStatus,
+                    assignedTable,
+                    kitchenNote,
+                    token
+                }, 'ยืนยันรับรายการไม่สำเร็จ');
+                incomingBusy = false;
+                incomingDismissedKeys.delete(orderKey(order));
+                showKdsToast(`✓ ยืนยันรับแล้ว · ออกเลขคิว ${result.queueNo || ''} ลงคิวเรียบร้อย`);
+                await fetchOrders();
+            } catch (error) {
+                console.error('Accept Error:', error);
+                incomingBusy = false;
+                setIncomingError(error.message);
+                renderIncomingModal();
+            }
+        }
+
+        function openSupervisorCancelFromIncoming() {
+            const pending = unconfirmedPendingOrders();
+            const order = pending.find(o => orderKey(o) === incomingActiveKey) || pending[0];
+            if (order) openSupervisorCancel(orderKey(order));
+        }
+
+        function openSupervisorCancel(key) {
+            const order = (lastOrders || []).find(o => orderKey(o) === key);
+            if (!order) return;
+            supCancelTargetKey = key;
+            const modal = document.getElementById('supervisor-cancel-modal');
+            if (!modal) return;
+            const src = orderSource(order);
+            const summary = document.getElementById('sup-summary');
+            if (summary) {
+                summary.innerHTML = `
+                    <div><strong>${src === 'RESERVATION' ? '📅 จองโต๊ะ/คิว' : '🏨 ออเดอร์โรงแรม'}</strong> · ${escapeHtml(order.room || '-')}${order.queueNo ? ` · คิว <b>${escapeHtml(order.queueNo)}</b>` : ''}</div>
+                    ${order.orderId ? `<div>รหัส: <b>${escapeHtml(order.orderId)}</b>${order.name ? ` · คุณ ${escapeHtml(order.name)}` : ''}</div>` : ''}
+                    <div>รายการ: ${escapeHtml(String(order.menu || '-').replace(/\n/g, ', '))}</div>`;
+            }
+            const sel = document.getElementById('sup-reason-select');
+            if (sel) {
+                sel.innerHTML = '<option value="">-- เลือกสาเหตุการยกเลิก --</option>'
+                    + supervisorReasons.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+                sel.value = '';
+            }
+            const detail = document.getElementById('sup-reason-detail');
+            if (detail) detail.value = '';
+            const supName = document.getElementById('sup-name-input');
+            if (supName) supName.value = '';
+            const ack = document.getElementById('sup-ack-checkbox');
+            if (ack) ack.checked = false;
+            const code = document.getElementById('sup-code-input');
+            if (code) code.value = '';
+            setSupervisorCancelError('');
+            modal.classList.remove('hidden');
+        }
+
+        function closeSupervisorCancel() {
+            supCancelTargetKey = '';
+            const modal = document.getElementById('supervisor-cancel-modal');
+            if (modal) modal.classList.add('hidden');
+            const code = document.getElementById('sup-code-input');
+            if (code) code.value = '';
+        }
+
+        function setSupervisorCancelError(message) {
+            const el = document.getElementById('sup-error');
+            if (!el) return;
+            el.textContent = message ? `⚠️ ${message}` : '';
+            el.classList.toggle('hidden', !message);
+        }
+
+        async function submitSupervisorCancel() {
+            if (supCancelBusy) return;
+            const order = (lastOrders || []).find(o => orderKey(o) === supCancelTargetKey);
+            if (!order) { closeSupervisorCancel(); return; }
+
+            const sel = document.getElementById('sup-reason-select');
+            const detail = document.getElementById('sup-reason-detail');
+            const supNameEl = document.getElementById('sup-name-input');
+            const ackEl = document.getElementById('sup-ack-checkbox');
+            const codeEl = document.getElementById('sup-code-input');
+
+            const pickedReason = String(sel && sel.value || '').trim();
+            const extraDetail = String(detail && detail.value || '').trim();
+            const supervisorName = String(supNameEl && supNameEl.value || '').trim();
+            const acknowledged = !!(ackEl && ackEl.checked);
+            const supervisorCode = String(codeEl && codeEl.value || '').trim();
+
+            if (!pickedReason) { setSupervisorCancelError('กรุณาเลือกสาเหตุการยกเลิก'); return; }
+            if (pickedReason === 'อื่นๆ' && extraDetail.length < 2) { setSupervisorCancelError('กรุณาระบุรายละเอียดสาเหตุเพิ่มเติม'); return; }
+            if (supervisorName.length < 2) { setSupervisorCancelError('กรุณาระบุชื่อหัวหน้างานที่รับทราบ'); return; }
+            if (!acknowledged) { setSupervisorCancelError('กรุณาติ๊กยืนยันว่าหัวหน้างานรับทราบและอนุมัติแล้ว'); return; }
+            if (!supervisorCode) { setSupervisorCancelError('กรุณากรอกรหัสหัวหน้างาน'); return; }
+
+            const fullReason = extraDetail && pickedReason !== 'อื่นๆ'
+                ? `${pickedReason}: ${extraDetail}`
+                : (pickedReason === 'อื่นๆ' ? extraDetail : pickedReason);
+
+            supCancelBusy = true;
+            setSupervisorCancelError('');
+            const submitBtn = document.getElementById('sup-submit-btn');
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.innerText = 'กำลังตรวจสอบรหัสหัวหน้างาน…'; }
+            try {
+                await postAction({
+                    action: 'rejectOrder',
+                    orderId: String(order.orderId || ''),
+                    rowIndex: Number(order.rowIndex) || undefined,
+                    reason: fullReason,
+                    supervisorName,
+                    supervisorAcknowledged: true,
+                    supervisorCode
+                }, 'ยกเลิกรายการไม่สำเร็จ');
+                supCancelBusy = false;
+                closeSupervisorCancel();
+                showKdsToast('บันทึกการยกเลิกโดยหัวหน้างานเรียบร้อยแล้ว');
+                await fetchOrders();
+            } catch (error) {
+                console.error('Supervisor Cancel Error:', error);
+                supCancelBusy = false;
+                if (codeEl) codeEl.value = '';
+                setSupervisorCancelError(error.message);
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'ยืนยันยกเลิก (หัวหน้างาน)'; }
+            }
+        }
+
+        function updateQueueBarCounts(activeOrders) {
+            const cAll = activeOrders.length;
+            const cPend = activeOrders.filter(o => String(o.status || '').trim().toLowerCase() === 'pending').length;
+            const cAct = activeOrders.filter(o => ['preparing', 'ready'].includes(String(o.status || '').trim().toLowerCase())).length;
+            const cSch = activeOrders.filter(o => String(o.status || '').trim().toLowerCase() === 'scheduled').length;
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = String(v); };
+            setTxt('qcnt-all', cAll);
+            setTxt('qcnt-pending', cPend);
+            setTxt('qcnt-active', cAct);
+            setTxt('qcnt-scheduled', cSch);
+            setTxt('pending-confirm-count', cPend);
+            const pStat = document.getElementById('pending-confirm-stat');
+            if (pStat) pStat.classList.toggle('is-pending', cPend > 0 && !alarmActive);
+            const pTab = document.getElementById('qtab-pending');
+            if (pTab) pTab.classList.toggle('is-urgent', cPend > 0);
+            ['all', 'pending', 'active', 'scheduled'].forEach(t => {
+                const el = document.getElementById('qtab-' + t);
+                if (el) el.classList.toggle('is-on', activeQueueTab === t);
+            });
+            ['ALL', 'HOTEL', 'RESERVATION'].forEach(s => {
+                const el = document.getElementById('src-' + s);
+                if (el) el.classList.toggle('is-on', activeSourceFilter === s);
+            });
         }
 
         function renderOrders(orders) {
             lastOrders = orders;
             const container = document.getElementById('orders-container');
-            const pendingOrders = orders.filter((order) => {
+            const activeOrders = orders.filter((order) => {
                 const status = String(order.status || '').trim().toLowerCase();
                 return status !== 'completed' && status !== 'cancelled';
             });
-            pendingOrdersForPrint = pendingOrders;
 
-            if (previousOrderCount !== -1 && pendingOrders.length > previousOrderCount) {
+            const unconfirmed = activeOrders.filter(o => String(o.status || '').trim().toLowerCase() === 'pending');
+
+            if (previousOrderCount !== -1 && activeOrders.length > previousOrderCount) {
                 playChimeSound();
             }
-            previousOrderCount = pendingOrders.length;
+            previousOrderCount = activeOrders.length;
 
             const now = new Date();
-            const waits = pendingOrders.map(order => waitInfo(order, now));
-            const lateCount = waits.filter(w => w.level === 'late').length;
+            const escalatedKeys = new Set(checkUnconfirmedEscalation(unconfirmed, now));
 
-            document.getElementById('order-count').innerText = String(pendingOrders.length);
+            // เปิดหน้าต่างยืนยันรับอัตโนมัติเมื่อมีรายการ Pending ใหม่ที่ยังไม่ถูกพับไว้
+            const newlyUnconfirmed = unconfirmed.filter(o => !incomingDismissedKeys.has(orderKey(o)));
+            if (newlyUnconfirmed.length && !incomingModalOpen && !supCancelTargetKey) {
+                incomingActiveKey = orderKey(newlyUnconfirmed[0]);
+                incomingModalOpen = true;
+            }
+            if (!unconfirmed.length) {
+                incomingModalOpen = false;
+                incomingDismissedKeys.clear();
+            }
+
+            // แถบแจ้งเตือนด้านบนเมื่อมีรายการรอยืนยัน
+            const banner = document.getElementById('pending-banner');
+            if (banner) {
+                banner.classList.toggle('hidden', unconfirmed.length === 0);
+                const bTitle = document.getElementById('pending-banner-title');
+                const bSub = document.getElementById('pending-banner-sub');
+                const bIcon = document.getElementById('pending-banner-icon');
+                if (bIcon) bIcon.innerText = alarmActive ? '🚨' : '🔔';
+                if (bTitle) bTitle.innerText = alarmActive
+                    ? `ฉุกเฉิน! มีรายการรอยืนยันรับเกิน 5 นาที (${unconfirmed.length} รายการ)`
+                    : `มี ${unconfirmed.length} รายการรอยืนยันรับเข้าคิว`;
+                if (bSub && !alarmActive) bSub.innerText = 'กดเปิดหน้าต่างเพื่อตรวจสอบรายละเอียด/สลิป และกดยืนยันรับลงคิว';
+            }
+
+            updateQueueBarCounts(activeOrders);
+            renderIncomingModal();
+
+            // กรองรายการตามแท็บและช่องทางที่เลือก
+            const visibleOrders = activeOrders.filter(order => {
+                const st = String(order.status || '').trim().toLowerCase();
+                if (activeQueueTab === 'pending' && st !== 'pending') return false;
+                if (activeQueueTab === 'active' && st !== 'preparing' && st !== 'ready') return false;
+                if (activeQueueTab === 'scheduled' && st !== 'scheduled') return false;
+                if (activeSourceFilter !== 'ALL' && orderSource(order) !== activeSourceFilter) return false;
+                return true;
+            });
+            pendingOrdersForPrint = visibleOrders;
+
+            const allWaits = activeOrders.map(order => waitInfo(order, now));
+            const lateCount = allWaits.filter(w => w.level === 'late').length;
+            const waits = visibleOrders.map(order => waitInfo(order, now));
+
+            document.getElementById('order-count').innerText = String(activeOrders.length);
             document.getElementById('late-count').innerText = String(lateCount);
             document.getElementById('late-stat').classList.toggle('is-late', lateCount > 0);
             document.getElementById('last-update-text').innerText = `อัปเดต ${now.toLocaleTimeString('th-TH')}`;
 
             const firstRender = seenOrderKeys === null;
             const previouslySeen = seenOrderKeys || new Set();
-            seenOrderKeys = new Set(pendingOrders.map(orderKey));
+            seenOrderKeys = new Set(activeOrders.map(orderKey));
 
-            if (pendingOrders.length === 0) {
+            if (visibleOrders.length === 0) {
                 container.innerHTML = `
                     <div class="empty">
                         <img src="assets/mana-ratchayothin-gold.png" alt="MANA Ratchayothin">
-                        <h2>ไม่มีออเดอร์ค้าง</h2>
-                        <p>ทำอาหารครบทุกออเดอร์แล้ว — ระบบจะแจ้งเตือนเมื่อมีออเดอร์ใหม่</p>
+                        <h2>${activeOrders.length === 0 ? 'ไม่มีออเดอร์ค้าง' : 'ไม่มีรายการในหมวดนี้'}</h2>
+                        <p>${activeOrders.length === 0 ? 'ทำอาหารครบทุกออเดอร์แล้ว — ระบบจะแจ้งเตือนเมื่อมีออเดอร์ใหม่' : 'ลองสลับแท็บหรือตัวกรองช่องทางด้านบน'}</p>
                     </div>`;
                 return;
             }
 
-            container.innerHTML = pendingOrders.map((order, index) => {
+            container.innerHTML = visibleOrders.map((order, index) => {
                 const key = orderKey(order);
                 const wait = waits[index];
                 const isNew = !firstRender && !previouslySeen.has(key);
                 const busy = busyOrderKeys.has(key);
+                const stLow = String(order.status || '').trim().toLowerCase();
+                const src = orderSource(order);
+                const isRes = src === 'RESERVATION';
+                const queueNo = String(order.queueNo || '');
                 const cancelReasons = Array.isArray(order.cancelReasonOptions) ? order.cancelReasonOptions : [];
                 const canCancel = order.canCancel === true && cancelReasons.length > 0;
                 const roomParts = splitRoom(order.room);
@@ -818,25 +1768,46 @@
                 const placedLabel = wait.placed ? formatClock(wait.placed) : String(order.timestamp || order.time || '-');
                 const price = formatPrice(order.price);
                 const cancelledItemCount = Array.isArray(order.items) ? order.items.filter(isCancelledItem).length : 0;
+                const isEscalated = escalatedKeys.has(key);
+
+                let primaryButtons = '';
+                if (stLow === 'pending') {
+                    primaryButtons = `<button class="btn btn-done" onclick="openIncomingModal('${escapeHtml(key)}')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : `${ICON_CHECK} ตรวจ &amp; ยืนยันรับ`}</button>`;
+                } else if (stLow === 'scheduled') {
+                    primaryButtons = `<button class="btn btn-send-kitchen" onclick="updateOrderStatus(${index}, 'Preparing')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : '🔥 ส่งเข้าครัวเลย'}</button>`;
+                } else if (stLow === 'preparing') {
+                    primaryButtons = `
+                        <button class="btn btn-ready" onclick="updateOrderStatus(${index}, 'Ready')"${busy ? ' disabled' : ''}>🍽 พร้อมเสิร์ฟ</button>
+                        <button class="btn btn-done" onclick="updateOrderStatus(${index}, 'Completed')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : `${ICON_CHECK} เสิร์ฟแล้ว`}</button>`;
+                } else {
+                    primaryButtons = `<button class="btn btn-done" onclick="updateOrderStatus(${index}, 'Completed')"${busy ? ' disabled' : ''}>${busy ? 'กำลังบันทึก…' : `${ICON_CHECK} เสิร์ฟแล้ว`}</button>`;
+                }
 
                 return `
-                <article class="order-card level-${wait.level}${isNew ? ' is-new' : ''}">
+                <article class="order-card level-${wait.level}${isNew ? ' is-new' : ''}${isRes ? ' src-reservation' : ''}${stLow === 'pending' ? ' st-pending' : ''}${isEscalated ? ' is-alarm-order' : ''}">
                     <div class="card-head">
                         <div style="min-width:0">
-                            <div class="room-label">ห้อง / โต๊ะ</div>
+                            <div class="card-tags">
+                                ${queueNo ? `<span class="q-badge num${isRes ? ' is-res' : ''}">คิว ${escapeHtml(queueNo)}</span>` : ''}
+                                <span class="src-badge${isRes ? ' is-res' : ''}">${isRes ? '📅 จองโต๊ะ/คิว' : '🏨 โรงแรม'}</span>
+                                ${statusLabelHtml(order.status)}
+                            </div>
+                            <div class="room-label">${isRes ? 'รหัสจอง / โต๊ะ' : 'ห้อง / โต๊ะ'}</div>
                             <h2 class="room ${roomIsNumeric ? 'num' : 'is-text'}">${escapeHtml(room)}</h2>
                             <div class="meta">
                                 <span>สั่งเวลา <b class="num">${escapeHtml(placedLabel)}</b></span>
                                 ${order.orderId ? `<span># ${escapeHtml(order.orderId)}</span>` : ''}
                                 ${guest ? `<span>คุณ <b>${escapeHtml(guest)}</b></span>` : ''}
+                                ${order.phone ? `<span class="num">📞 ${escapeHtml(order.phone)}</span>` : ''}
                             </div>
                         </div>
                         <div class="head-right">
-                            ${wait.minutes != null ? `<span class="timer level-${wait.level}" title="เวลารอตั้งแต่สั่ง">${formatWait(wait.minutes)}</span>` : ''}
+                            ${wait.minutes != null ? `<span class="timer level-${isEscalated ? 'late' : wait.level}" title="เวลารอตั้งแต่สั่ง">${formatWait(wait.minutes)}</span>` : ''}
                             ${paymentBadgeHtml(order)}
                         </div>
                     </div>
 
+                    ${bookingStripHtml(order)}
                     <div class="items">${renderMenuRows(order, index, busy)}</div>
 
                     <div class="card-foot">
@@ -847,10 +1818,9 @@
                         <div class="btns">
                             ${!canCancel && legacyCancelRow(order) ? `<button class="btn btn-cancel" onclick="cancelLegacyOrder(${index})" title="ลูกค้าไม่เอาออเดอร์นี้แล้ว"${busy ? ' disabled' : ''}>✕ ยกเลิกออเดอร์</button>` : ''}
                             ${canCancel ? `<button class="btn btn-cancel" onclick="cancelOrder(${index})" title="ยกเลิกได้เมื่อออเดอร์ค้างเกิน 1 ชั่วโมง"${busy ? ' disabled' : ''}>ยกเลิกเมนู</button>` : ''}
+                            <button class="btn-cancel-tiny" onclick="openSupervisorCancel('${escapeHtml(key)}')" title="ยกเลิก (ต้องระบุสาเหตุและรหัสหัวหน้างาน)"${busy ? ' disabled' : ''}>ยกเลิก</button>
                             <button class="btn btn-print" onclick="printOrder(${index})" title="เปิดหน้าต่างพิมพ์ แล้วเลือกเครื่อง Bar">${ICON_PRINT} พิมพ์ Bar</button>
-                            <button class="btn btn-done" onclick="updateOrderStatus(${index}, 'Completed')"${busy ? ' disabled' : ''}>
-                                ${busy ? 'กำลังบันทึก…' : `${ICON_CHECK} เสิร์ฟแล้ว`}
-                            </button>
+                            ${primaryButtons}
                         </div>
                     </div>
                 </article>
@@ -863,11 +1833,15 @@
             const key = orderKey(order);
             if (busyOrderKeys.has(key)) return;
 
+            const token = getActionToken();
+            if (!token) return;
+
             const payload = {
                 action: 'updateStatus',
                 status: newStatus,
                 rowIndex: Number(order.rowIndex) || undefined,
-                orderId: String(order.orderId || '')
+                orderId: String(order.orderId || ''),
+                token
             };
             if (reason) payload.reason = reason;
 
@@ -930,6 +1904,10 @@
         function translateApiError(message) {
             const text = String(message || '');
             let m;
+            if (/Supervisor authorization failed/i.test(text)) return 'รหัสหัวหน้างานไม่ถูกต้อง — กรุณาให้หัวหน้างานกรอกรหัสที่ถูกต้องอีกครั้ง';
+            if (/SUPERVISOR_CANCEL_CODE is not configured/i.test(text)) return 'ยังไม่ได้ตั้งค่า SUPERVISOR_CANCEL_CODE หรือ KDS_ACTION_TOKEN ใน Apps Script';
+            if (/Cancellation reason is required/i.test(text)) return 'กรุณาระบุสาเหตุการยกเลิกก่อนยืนยัน';
+            if (/Order status has changed/i.test(text)) return 'สถานะออเดอร์ถูกอัปเดตแล้วจากเครื่องอื่น — รอรีเฟรชคิวสักครู่';
             if (/KDS authorization failed/i.test(text)) return 'รหัสผู้จัดการไม่ถูกต้อง — กดใหม่อีกครั้งแล้วกรอกรหัสที่ถูกต้อง';
             if (/KDS_ACTION_TOKEN is not configured/i.test(text)) return 'ยังไม่ได้ตั้งค่า KDS_ACTION_TOKEN ใน Script Properties ของ Apps Script';
             if ((m = text.match(/Cannot close sales while (\d+) order/i))) return `ยังมีออเดอร์ค้าง ${m[1]} ออเดอร์ — กด "เสิร์ฟแล้ว" หรือยกเลิกให้ครบก่อนปิดรอบ`;
@@ -1250,7 +2228,13 @@
         }
 
         document.addEventListener && document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') closeSalesModal();
+            if (event.key === 'Escape') {
+                closeSalesModal();
+                closeSupervisorCancel();
+            }
+        });
+        document.addEventListener && document.addEventListener('click', () => {
+            if (audioContext && audioContext.state === 'suspended') audioContext.resume();
         });
 
         updateClock();

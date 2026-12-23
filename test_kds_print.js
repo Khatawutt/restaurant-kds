@@ -40,6 +40,7 @@ function makeElement() {
   };
 }
 
+let urgentAlarmBursts = 0;
 const body = makeElement();
 class MockAudioContext {
   constructor() {
@@ -49,6 +50,7 @@ class MockAudioContext {
   }
   createOscillator() {
     return {
+      type: 'sine',
       frequency: { setValueAtTime() {} },
       connect() {},
       start() {},
@@ -56,13 +58,14 @@ class MockAudioContext {
     };
   }
   createGain() {
-    return {
+    const g = {
       gain: {
-        setValueAtTime() {},
+        setValueAtTime(v) { if (v === 1.0) urgentAlarmBursts += 1; },
         exponentialRampToValueAtTime() {}
       },
       connect() {}
     };
+    return g;
   }
   resume() {}
 }
@@ -213,7 +216,11 @@ async function run() {
   assert.strictEqual(cancelPayload.rowIndex, 12, 'row index is retained for legacy backends');
   assert.strictEqual(cancelPayload.status, 'Cancelled', 'cancellation updates the order status');
   assert.strictEqual(cancelPayload.reason, 'เกินกำหนดเวลาชำระเงิน', 'cancellation uses the backend-provided reason');
+  assert.strictEqual(cancelPayload.token, 'secret-token', 'updateStatus includes the KDS token');
   assert(!document.getElementById('orders-container').innerHTML.includes('OLD-OVERDUE'), 'cancelled order disappears after refresh');
+  // Clear stored token & reset prompt counter before testing single-item cancellation prompt flow
+  storage.clear();
+  promptCalls = 0;
 
   context.renderOrders([
     { orderId: 'CANCELLED-1', room: '106', menu: 'Tea', status: 'Cancelled' },
@@ -365,6 +372,91 @@ async function run() {
   assert(document.getElementById('sales-modal').classList.contains('hidden'), 'report modal can be closed');
 
   assert.strictEqual(context.translateApiError('Cannot close sales while 3 order(s) are still pending'), 'ยังมีออเดอร์ค้าง 3 ออเดอร์ — กด "เสิร์ฟแล้ว" หรือยกเลิกให้ครบก่อนปิดรอบ', 'pending-close errors are translated');
+
+  // ---------- Confirmation Modal, H-/R- Queues, Tiny Cancel + Supervisor Auth, 5-min Max-Volume Alarm ----------
+  storage.set('kds_action_token', 'secret-token');
+  const resBookingOrder = {
+    orderId: 'RT-261223-009',
+    room: 'จอง RT-261223-009',
+    name: 'คุณมินตรา',
+    phone: '0812345678',
+    source: 'RESERVATION',
+    status: 'Pending',
+    createdAt: new Date(Date.now() - 60000).toISOString(),
+    scheduledFor: '2026-12-23 19:00',
+    bookingMeta: {
+      branch: 'ratch', bookingCode: 'RT-261223-009', dmy: '23/12/2026', slot: '19:00 - 21:00',
+      guests: 4, tables: 1, zone: 'ห้องแอร์', preorder: true, depositAmount: 500, reference: '12:00 / REF1'
+    },
+    slip: 'https://drive.google.com/file/d/BOOKING-SLIP-9/view',
+    price: '850',
+    items: [{ name: 'พิซซ่ามาร์เกริต้า', quantity: 1, rowIndex: 50, status: 'Pending', station: 'PIZZA' }],
+    rowIndex: 50
+  };
+  context.closeIncomingModal(false);
+  context.renderOrders([resBookingOrder]);
+  assert(!document.getElementById('incoming-modal').classList.contains('hidden'), 'new pending reservation auto-opens confirmation modal');
+  const incBody = document.getElementById('inc-body').innerHTML;
+  assert(incBody.includes('คุณมินตรา') && incBody.includes('19:00 - 21:00') && incBody.includes('BOOKING-SLIP-9'), 'confirmation modal shows guest, slot, and slip preview');
+  assert(html.includes('id="inc-cancel-btn" class="btn-cancel-tiny"'), 'confirmation modal uses the tiny cancel button');
+
+  // Confirm accept sends acceptOrder with token & table
+  document.getElementById('inc-table-input').value = 'T07';
+  nextPostResponse = { status: 'success', orderId: 'RT-261223-009', queueNo: 'R-001', orderStatus: 'Preparing' };
+  await context.confirmAcceptIncoming();
+  const acceptReq = JSON.parse(requests.findLast(r => r.options.method === 'POST').options.body);
+  assert.strictEqual(acceptReq.action, 'acceptOrder', 'confirming uses acceptOrder action');
+  assert.strictEqual(acceptReq.orderId, 'RT-261223-009', 'acceptOrder targets booking code');
+  assert.strictEqual(acceptReq.assignedTable, 'T07', 'acceptOrder sends assigned table');
+  assert.strictEqual(acceptReq.token, 'secret-token', 'acceptOrder includes KDS token');
+
+  // Render accepted H- and R- queue badges & filter by source
+  context.renderOrders([
+    Object.assign({}, resBookingOrder, { status: 'Preparing', queueNo: 'R-001' }),
+    { orderId: 'MN-H1', room: '2501', source: 'HOTEL', status: 'Preparing', queueNo: 'H-001', price: '300', items: [{ name: 'Tea', quantity: 1, rowIndex: 60, status: 'Preparing' }], rowIndex: 60 }
+  ]);
+  const bothCards = document.getElementById('orders-container').innerHTML;
+  assert(bothCards.includes('คิว R-001') && bothCards.includes('คิว H-001'), 'cards display separated H- and R- queue badges');
+  context.setSourceFilter('RESERVATION');
+  assert(document.getElementById('orders-container').innerHTML.includes('คิว R-001') && !document.getElementById('orders-container').innerHTML.includes('คิว H-001'), 'source filter isolates reservations');
+  context.setSourceFilter('ALL');
+
+  // Supervisor cancel requires reason + supervisor name + acknowledgement + fresh supervisor code
+  context.renderOrders([resBookingOrder]);
+  context.openSupervisorCancelFromIncoming();
+  assert(!document.getElementById('supervisor-cancel-modal').classList.contains('hidden'), 'tiny cancel button opens supervisor cancellation modal');
+  assert.strictEqual(document.getElementById('sup-code-input').value, '', 'supervisor code is never auto-filled');
+  const postsBeforeSup = requests.filter(r => r.options.method === 'POST').length;
+  await context.submitSupervisorCancel();
+  assert.strictEqual(requests.filter(r => r.options.method === 'POST').length, postsBeforeSup, 'missing reason/code blocks cancellation');
+  document.getElementById('sup-reason-select').value = 'สลิปไม่ถูกต้อง / ยอดเงินไม่ตรง';
+  document.getElementById('sup-name-input').value = 'ผจก.แนน';
+  document.getElementById('sup-ack-checkbox').checked = true;
+  document.getElementById('sup-code-input').value = 'sup-9999';
+  nextPostResponse = { status: 'success', orderStatus: 'Cancelled' };
+  await context.submitSupervisorCancel();
+  const rejectReq = JSON.parse(requests.findLast(r => r.options.method === 'POST').options.body);
+  assert.strictEqual(rejectReq.action, 'rejectOrder', 'supervisor cancel sends rejectOrder');
+  assert.strictEqual(rejectReq.supervisorCode, 'sup-9999', 'supervisor cancel sends entered supervisor code');
+  assert.strictEqual(rejectReq.supervisorName, 'ผจก.แนน', 'supervisor cancel sends supervisor name');
+  assert.strictEqual(rejectReq.reason, 'สลิปไม่ถูกต้อง / ยอดเงินไม่ตรง', 'supervisor cancel sends selected reason');
+
+  // 5-minute unconfirmed order triggers max-volume 1-minute escalation alarm & stops when cleared
+  urgentAlarmBursts = 0;
+  context.stopEscalationAlarm();
+  context.renderOrders([{
+    orderId: 'URGENT-5M',
+    room: '2505',
+    source: 'HOTEL',
+    status: 'Pending',
+    createdAt: new Date(Date.now() - 6 * 60000).toISOString(),
+    menu: 'Steak (x1)',
+    rowIndex: 70
+  }]);
+  assert(urgentAlarmBursts >= 1, 'unconfirmed order waiting >= 5 minutes triggers max-volume escalation alarm');
+  assert(!document.getElementById('inc-alarm-strip').classList.contains('hidden'), 'alarm banner appears inside confirmation modal');
+  context.renderOrders([]);
+  assert(document.getElementById('inc-alarm-strip').classList.contains('hidden'), 'alarm stops immediately once no 5-min pending orders remain');
 
   console.log('KDS print tests passed');
 }
