@@ -631,6 +631,7 @@
             <button type="button" id="src-ALL" class="src-pill is-on" onclick="setSourceFilter('ALL')">ทุกช่องทาง</button>
             <button type="button" id="src-HOTEL" class="src-pill" onclick="setSourceFilter('HOTEL')">🏨 โรงแรม (H)</button>
             <button type="button" id="src-RESERVATION" class="src-pill" onclick="setSourceFilter('RESERVATION')">📅 จองโต๊ะ/คิว (R)</button>
+            <button type="button" id="src-COOKIE" class="src-pill" onclick="setSourceFilter('COOKIE')">🍪 คุกกี้ (C)</button>
         </div>
     </nav>
 
@@ -950,7 +951,22 @@
         }
 
         function orderSource(order) {
-            return String(order && order.source || '').trim().toUpperCase() === 'RESERVATION' ? 'RESERVATION' : 'HOTEL';
+            const raw = String(order && order.source || '').trim().toUpperCase();
+            return raw || 'HOTEL';
+        }
+
+        function sourceDisplayLabel(src, sheetName) {
+            if (src === 'RESERVATION') return '📅 จองโต๊ะ/คิว';
+            if (src === 'COOKIE') return '🍪 คุกกี้ (Cookie)';
+            if (src === 'HOTEL') return '🏨 โรงแรม';
+            return '📦 ' + (sheetName || src);
+        }
+
+        function sourceQueueLetter(src) {
+            if (src === 'RESERVATION') return 'R';
+            if (src === 'COOKIE') return 'C';
+            if (src === 'HOTEL') return 'H';
+            return String(src || 'H').charAt(0);
         }
 
         function bookingMetaOf(order) {
@@ -1520,7 +1536,7 @@
             const acceptBtn = document.getElementById('inc-accept-btn');
             if (acceptBtn) {
                 acceptBtn.disabled = incomingBusy;
-                acceptBtn.innerText = incomingBusy ? 'กำลังยืนยันรับคิว…' : `✓ ยืนยันรับคิว (${isRes ? 'คิว R' : 'คิว H'})`;
+                acceptBtn.innerText = incomingBusy ? 'กำลังยืนยันรับคิว…' : `✓ ยืนยันรับคิว (คิว ${sourceQueueLetter(src)})`;
             }
             const cancelBtn = document.getElementById('inc-cancel-btn');
             if (cancelBtn) cancelBtn.disabled = incomingBusy;
@@ -1697,7 +1713,7 @@
                 const el = document.getElementById('qtab-' + t);
                 if (el) el.classList.toggle('is-on', activeQueueTab === t);
             });
-            ['ALL', 'HOTEL', 'RESERVATION'].forEach(s => {
+            ['ALL', 'HOTEL', 'RESERVATION', 'COOKIE'].forEach(s => {
                 const el = document.getElementById('src-' + s);
                 if (el) el.classList.toggle('is-on', activeSourceFilter === s);
             });
@@ -1825,7 +1841,7 @@
                         <div style="min-width:0">
                             <div class="card-tags">
                                 ${queueNo ? `<span class="q-badge num${isRes ? ' is-res' : ''}">คิว ${escapeHtml(queueNo)}</span>` : ''}
-                                <span class="src-badge${isRes ? ' is-res' : ''}">${isRes ? '📅 จองโต๊ะ/คิว' : '🏨 โรงแรม'}</span>
+                                <span class="src-badge${isRes ? ' is-res' : ''}">${escapeHtml(sourceDisplayLabel(src, order.sheetName))}</span>
                                 ${statusLabelHtml(order.status)}
                             </div>
                             <div class="room-label">${isRes ? 'รหัสจอง / โต๊ะ' : 'ห้อง / โต๊ะ'}</div>
