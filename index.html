@@ -295,6 +295,23 @@
         }
         .pending-banner.is-alarm .btn-open-inc { background: #FFFDF8; color: #A92C1B; }
 
+        .tool-btn.intake-open { background: var(--ok-bg); border-color: #BCD0B6; color: var(--ok); font-weight: 700; }
+        .tool-btn.intake-closed { background: #A92C1B; border-color: #7D1B0E; color: #FFF8F6; font-weight: 700; }
+        .tool-btn.intake-closed:hover { background: #8E2315; border-color: #7D1B0E; }
+        .intake-banner {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            padding: 12px 18px; margin-bottom: 14px; border-radius: 14px;
+            background: #A92C1B; border: 1.5px solid #7D1B0E; color: #FFF8F6;
+        }
+        .intake-banner.is-stale { border: 4px solid #FFD27A; }
+        .intake-banner-title { display: block; font-size: 16px; font-weight: 700; }
+        .intake-banner-sub { display: block; font-size: 13px; margin-top: 2px; }
+        .intake-banner button {
+            height: 40px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer;
+            background: #FFFDF8; color: #A92C1B; font-size: 14px; font-weight: 700;
+        }
+        .badge-paid-early { background: #FFF1D6; color: #6E470A; border: 1px solid #E3B663; }
+
         .queue-bar {
             display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
             margin-bottom: 16px;
@@ -533,6 +550,7 @@
         </div>
 
         <div class="actions">
+            <button id="intake-btn" type="button" onclick="openIntakeModal()" class="tool-btn hidden"></button>
             <button id="audio-btn" onclick="enableAudio()" class="tool-btn attention">
                 <span id="audio-icon">🔔</span> <span id="audio-status">เปิดเสียงเตือน</span>
             </button>
@@ -608,6 +626,14 @@
     </div>
 
     <div id="connection-error" class="alert hidden"></div>
+
+    <div id="intake-banner" class="intake-banner hidden" role="status">
+        <div>
+            <span id="intake-banner-title" class="intake-banner-title"></span>
+            <span id="intake-banner-sub" class="intake-banner-sub"></span>
+        </div>
+        <button type="button" onclick="openIntakeModal()">เปิดรับออเดอร์โรงแรม</button>
+    </div>
 
     <div id="pending-banner" class="pending-banner hidden" role="alert">
         <div class="pending-banner-main">
@@ -706,6 +732,46 @@
             <div class="modal-foot">
                 <button type="button" class="btn btn-print" onclick="closeSupervisorCancel()">กลับ</button>
                 <button type="button" id="sup-submit-btn" class="btn btn-cancel" onclick="submitSupervisorCancel()">ยืนยันยกเลิก (หัวหน้างาน)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- เปิด/ปิดรับ Hotel Order (เฉพาะ Supervisor/BOM) -->
+    <div id="intake-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="intake-title">
+        <div class="modal-backdrop" onclick="closeIntakeModal()"></div>
+        <div class="modal-panel sup-panel">
+            <div class="modal-head">
+                <div>
+                    <div class="room-label" style="color:var(--late)">เฉพาะ Supervisor / BOM</div>
+                    <h2 id="intake-title"></h2>
+                </div>
+                <button type="button" class="icon-x" onclick="closeIntakeModal()" aria-label="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div id="intake-summary" class="sup-summary"></div>
+            <div class="sup-form">
+                <div id="intake-reason-fields" class="sup-form">
+                    <div class="inc-field">
+                        <label for="intake-reason-select">เหตุผลที่ปิดรับ *</label>
+                        <select id="intake-reason-select"></select>
+                    </div>
+                    <div class="inc-field">
+                        <label for="intake-reason-detail">รายละเอียดเพิ่มเติม (จำเป็นเมื่อเลือก "อื่นๆ")</label>
+                        <input type="text" id="intake-reason-detail" maxlength="150" placeholder="เช่น เตาเสีย 1 ตัว">
+                    </div>
+                </div>
+                <div class="inc-field">
+                    <label for="intake-name-input">ชื่อ Supervisor / BOM ที่กด *</label>
+                    <input type="text" id="intake-name-input" maxlength="60" placeholder="เช่น ผจก.แนน / หัวหน้ากะ">
+                </div>
+                <div class="inc-field">
+                    <label for="intake-code-input">รหัสหัวหน้างาน (กรอกใหม่ทุกครั้ง) *</label>
+                    <input type="password" id="intake-code-input" autocomplete="off" placeholder="กรอกรหัสหัวหน้างาน">
+                </div>
+            </div>
+            <div id="intake-error" class="alert hidden"></div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-print" onclick="closeIntakeModal()">กลับ</button>
+                <button type="button" id="intake-submit-btn" class="btn" onclick="submitIntake()"></button>
             </div>
         </div>
     </div>
@@ -1288,7 +1354,141 @@
             document.getElementById('clock').innerText = formatClock(new Date());
         }
 
+        /* ---------- เปิด/ปิดรับ Hotel Order ---------- */
+        let hotelIntake = null;          // null = Apps Script ยังเป็นรุ่นที่ไม่มีปุ่มนี้ ให้ซ่อนปุ่ม
+        let intakeRevision = 0;          // กันคำตอบ getOrders ที่ถามไว้ก่อนกดปุ่มมาทับสถานะใหม่
+        let intakeModalTarget = null;    // true = กำลังจะเปิดรับ, false = กำลังจะปิดรับ, null = ไม่ได้เปิดหน้าต่าง
+        let intakeBusy = false;
+
+        function applyHotelIntake(state) {
+            hotelIntake = state && typeof state.open === 'boolean' ? state : null;
+            renderHotelIntake();
+        }
+
+        function bangkokDay(date) {
+            return date.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+        }
+
+        function intakeClosedText(now) {
+            const closedAt = new Date(hotelIntake.closedAt);
+            if (isNaN(closedAt)) return { stale: false, since: '' };
+            const minutes = Math.max(0, Math.floor((now - closedAt) / 60000));
+            const day = bangkokDay(closedAt);
+            const stale = day !== bangkokDay(now);
+            const elapsed = minutes < 60 ? `${minutes} นาที`
+                : minutes < 1440 ? `${Math.floor(minutes / 60)} ชม. ${minutes % 60} นาที`
+                : `${Math.floor(minutes / 1440)} วัน`;
+            const [, month, date] = day.split('-');
+            return { stale, since: `ปิดตั้งแต่ ${stale ? `${date}/${month} ` : ''}${formatClock(closedAt)} น. (${elapsed})` };
+        }
+
+        function renderHotelIntake() {
+            const btn = document.getElementById('intake-btn');
+            const banner = document.getElementById('intake-banner');
+            if (!btn || !banner) return;
+            const closed = !!hotelIntake && !hotelIntake.open;
+            btn.className = `tool-btn ${closed ? 'intake-closed' : 'intake-open'}`;
+            btn.innerText = closed ? '🔴 ปิดรับโรงแรมอยู่' : '🟢 เปิดรับโรงแรมอยู่';
+            btn.classList.toggle('hidden', !hotelIntake);
+            banner.classList.toggle('hidden', !closed);
+            if (!closed) return;
+
+            const now = new Date();
+            const info = intakeClosedText(now);
+            const graceEnds = new Date(hotelIntake.graceEndsAt);
+            banner.classList.toggle('is-stale', info.stale);
+            document.getElementById('intake-banner-title').innerText = info.stale
+                ? '⚠️ ยังปิดรับออเดอร์โรงแรมค้างจากวันก่อน — ต้องมีคนกดเปิด'
+                : '⛔ ปิดรับออเดอร์โรงแรมอยู่';
+            document.getElementById('intake-banner-sub').innerText = [
+                info.since,
+                hotelIntake.reason && `เหตุผล: ${hotelIntake.reason}`,
+                hotelIntake.by && `โดย ${hotelIntake.by}`,
+                graceEnds > now && `ยังรับออเดอร์ที่แนบสลิปถึง ${formatClock(graceEnds)} น.`
+            ].filter(Boolean).join(' · ');
+        }
+
+        function openIntakeModal() {
+            if (!hotelIntake || intakeBusy) return;
+            intakeModalTarget = !hotelIntake.open;
+            const opening = intakeModalTarget;
+            document.getElementById('intake-title').innerText = opening ? 'เปิดรับออเดอร์โรงแรม' : 'ปิดรับออเดอร์โรงแรม';
+            document.getElementById('intake-summary').innerText = opening
+                ? 'แขกจะสั่งอาหารได้ทันทีเมื่อกดยืนยัน (ตามเวลาทำการของร้าน)'
+                : 'แขกจะสั่งเพิ่มไม่ได้จนกว่าจะมีคนกดเปิด ระบบไม่เปิดให้เอง ออเดอร์ที่รับไว้แล้วทำต่อตามปกติ และอีก 10 นาทีจะยังรับเฉพาะออเดอร์ที่แนบสลิป';
+            document.getElementById('intake-reason-fields').classList.toggle('hidden', opening);
+            const reasons = Array.isArray(hotelIntake.reasonOptions) ? hotelIntake.reasonOptions : [];
+            const sel = document.getElementById('intake-reason-select');
+            sel.innerHTML = '<option value="">-- เลือกเหตุผล --</option>'
+                + reasons.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+            sel.value = '';
+            ['intake-reason-detail', 'intake-name-input', 'intake-code-input'].forEach(id => { document.getElementById(id).value = ''; });
+            const submitBtn = document.getElementById('intake-submit-btn');
+            submitBtn.className = `btn ${opening ? 'btn-done' : 'btn-cancel'}`;
+            submitBtn.innerText = opening ? 'ยืนยันเปิดรับ' : 'ยืนยันปิดรับ';
+            setIntakeError('');
+            document.getElementById('intake-modal').classList.remove('hidden');
+        }
+
+        function closeIntakeModal() {
+            if (intakeBusy) return;
+            intakeModalTarget = null;
+            document.getElementById('intake-code-input').value = '';
+            document.getElementById('intake-modal').classList.add('hidden');
+        }
+
+        function setIntakeError(message) {
+            const el = document.getElementById('intake-error');
+            el.textContent = message ? `⚠️ ${message}` : '';
+            el.classList.toggle('hidden', !message);
+        }
+
+        async function submitIntake() {
+            if (intakeBusy || intakeModalTarget === null) return;
+            const opening = intakeModalTarget;
+            const read = id => String(document.getElementById(id).value || '').trim();
+            const picked = read('intake-reason-select');
+            const detail = read('intake-reason-detail');
+            const supervisorName = read('intake-name-input');
+            const supervisorCode = read('intake-code-input');
+            if (!opening && !picked) { setIntakeError('กรุณาเลือกเหตุผลที่ปิดรับ'); return; }
+            if (!opening && picked === 'อื่นๆ' && detail.length < 2) { setIntakeError('กรุณาระบุรายละเอียดเพิ่มเติม'); return; }
+            if (supervisorName.length < 2) { setIntakeError('กรุณาระบุชื่อ Supervisor / BOM ที่กด'); return; }
+            if (!supervisorCode) { setIntakeError('กรุณากรอกรหัสหัวหน้างาน'); return; }
+
+            intakeBusy = true;
+            setIntakeError('');
+            const submitBtn = document.getElementById('intake-submit-btn');
+            const label = submitBtn.innerText;
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'กำลังบันทึก…';
+            try {
+                const result = await postAction({
+                    action: 'setHotelIntake',
+                    open: opening,
+                    reason: opening ? '' : (picked === 'อื่นๆ' ? detail : (detail ? `${picked}: ${detail}` : picked)),
+                    supervisorName,
+                    supervisorCode,
+                    screen: 'Kitchen KDS'
+                }, 'บันทึกไม่สำเร็จ');
+                intakeRevision += 1;
+                applyHotelIntake(result.hotelIntake);
+                intakeBusy = false;
+                closeIntakeModal();
+                showKdsToast(opening ? 'เปิดรับออเดอร์โรงแรมแล้ว' : 'ปิดรับออเดอร์โรงแรมแล้ว');
+            } catch (error) {
+                console.error('Hotel Intake Error:', error);
+                intakeBusy = false;
+                document.getElementById('intake-code-input').value = '';
+                setIntakeError(error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerText = label;
+            }
+        }
+
         async function fetchOrders() {
+            const revisionAtStart = intakeRevision;
             try {
                 const response = await fetch(`${SCRIPT_URL}?action=getOrders`);
                 const text = await response.text();
@@ -1302,6 +1502,7 @@
                     if (Array.isArray(data.supervisorCancelReasonOptions) && data.supervisorCancelReasonOptions.length) {
                         supervisorReasons = data.supervisorCancelReasonOptions;
                     }
+                    if (revisionAtStart === intakeRevision) applyHotelIntake(data.hotelIntake);
                     renderOrders(data.orders);
                 } else {
                     throw new Error(data.message || 'Apps Script ตอบกลับว่าไม่สำเร็จ');
@@ -1322,6 +1523,10 @@
             if (/restaurant|ชำระที่ร้าน/i.test(payment)) return `<span class="badge badge-shop">💵 ชำระที่ร้าน</span>`;
             if (order.orderId && Object.prototype.hasOwnProperty.call(order, 'slip')) return `<span class="badge badge-missing">ไม่มีสลิป</span>`;
             return '';
+        }
+
+        function paidBeforePauseBadgeHtml(order) {
+            return order.paidBeforePause === true ? '<span class="badge badge-paid-early">💳 จ่ายก่อนปิดรับ</span>' : '';
         }
 
         function statusLabelHtml(status) {
@@ -1452,7 +1657,8 @@
             const badges = document.getElementById('inc-source-badges');
             if (badges) {
                 badges.innerHTML = `<span class="src-badge${isRes ? ' is-res' : ''}">${isRes ? '📅 จองคิว / จองโต๊ะ · รัชโยธิน' : '🏨 ออเดอร์โรงแรม (In-Room)'}</span>`
-                    + (wait.minutes != null ? `<span class="timer level-${wait.minutes >= UNCONFIRMED_ALARM_MINUTES ? 'late' : wait.level}">${formatWait(wait.minutes)}</span>` : '');
+                    + (wait.minutes != null ? `<span class="timer level-${wait.minutes >= UNCONFIRMED_ALARM_MINUTES ? 'late' : wait.level}">${formatWait(wait.minutes)}</span>` : '')
+                    + paidBeforePauseBadgeHtml(order);
             }
             const title = document.getElementById('inc-title');
             if (title) title.innerText = isRes ? `ยืนยันการจอง ${meta && meta.bookingCode ? meta.bookingCode : roomParts.room}` : `ยืนยันรับออเดอร์ห้อง ${roomParts.room}`;
@@ -1739,7 +1945,7 @@
 
             // เปิดหน้าต่างยืนยันรับอัตโนมัติเมื่อมีรายการ Pending ใหม่ที่ยังไม่ถูกพับไว้
             const newlyUnconfirmed = unconfirmed.filter(o => !incomingDismissedKeys.has(orderKey(o)));
-            if (newlyUnconfirmed.length && !incomingModalOpen && !supCancelTargetKey) {
+            if (newlyUnconfirmed.length && !incomingModalOpen && !supCancelTargetKey && intakeModalTarget === null) {
                 incomingActiveKey = orderKey(newlyUnconfirmed[0]);
                 incomingModalOpen = true;
             }
@@ -1856,6 +2062,7 @@
                         <div class="head-right">
                             ${wait.minutes != null ? `<span class="timer level-${isEscalated ? 'late' : wait.level}" title="เวลารอตั้งแต่สั่ง">${formatWait(wait.minutes)}</span>` : ''}
                             ${paymentBadgeHtml(order)}
+                            ${paidBeforePauseBadgeHtml(order)}
                         </div>
                     </div>
 
@@ -1957,6 +2164,9 @@
             const text = String(message || '');
             let m;
             if (/Supervisor authorization failed/i.test(text)) return 'รหัสหัวหน้างานไม่ถูกต้อง — กรุณาให้หัวหน้างานกรอกรหัสที่ถูกต้องอีกครั้ง';
+            if (/Separate supervisor code is required/i.test(text)) return 'ต้องตั้ง SUPERVISOR_CANCEL_CODE ใน Script Properties ของ Apps Script ให้ต่างจาก KDS_ACTION_TOKEN ก่อน จึงจะใช้ปุ่มนี้ได้';
+            if (/Hotel intake pause reason is required/i.test(text)) return 'กรุณาระบุเหตุผลที่ปิดรับ';
+            if (/Supervisor name is required/i.test(text)) return 'กรุณาระบุชื่อ Supervisor / BOM ที่กด';
             if (/SUPERVISOR_CANCEL_CODE is not configured/i.test(text)) return 'ยังไม่ได้ตั้งค่า SUPERVISOR_CANCEL_CODE หรือ KDS_ACTION_TOKEN ใน Apps Script';
             if (/Cancellation reason is required/i.test(text)) return 'กรุณาระบุสาเหตุการยกเลิกก่อนยืนยัน';
             if (/Order status has changed/i.test(text)) return 'สถานะออเดอร์ถูกอัปเดตแล้วจากเครื่องอื่น — รอรีเฟรชคิวสักครู่';
@@ -2283,6 +2493,7 @@
             if (event.key === 'Escape') {
                 closeSalesModal();
                 closeSupervisorCancel();
+                closeIntakeModal();
             }
         });
         document.addEventListener && document.addEventListener('click', () => {

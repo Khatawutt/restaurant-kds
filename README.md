@@ -27,4 +27,8 @@ Kitchen display for in-room dining orders.
 
 การยกเลิกรายเมนูและการปิดรอบต้องใช้ค่า Script Property `KDS_ACTION_TOKEN` ของ Apps Script (`OrderSystem.gs` ใน repo in-room-express-grab-go) รหัสนี้ **ไม่ถูกเก็บในซอร์ส** — เครื่อง KDS จะถามรหัสครั้งแรกแล้วจำไว้ใน localStorage ของเครื่องนั้น ถ้ารหัสผิด ระบบจะลบรหัสที่จำไว้และถามใหม่ครั้งถัดไป
 
+## ปุ่มเปิด/ปิดรับออเดอร์โรงแรม
+
+ปุ่มซ้ายสุดบนแถบเครื่องมือ ใช้ได้เฉพาะ Supervisor/BOM โดยกรอกชื่อและรหัสหัวหน้างาน (`SUPERVISOR_CANCEL_CODE` ใน Apps Script ซึ่งต้องต่างจาก `KDS_ACTION_TOKEN`) ทุกครั้ง ระหว่างปิดรับจะมีแถบแดงค้างอยู่จนกว่าจะมีคนกดเปิด ปุ่มจะไม่แสดงถ้า Apps Script ที่ใช้งานยังเป็นรุ่นเก่า
+
 Run the local print behavior checks with `node test_kds_print.js`.

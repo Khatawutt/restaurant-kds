@@ -468,6 +468,68 @@ async function run() {
   context.renderOrders([]);
   assert(document.getElementById('inc-alarm-strip').classList.contains('hidden'), 'alarm stops immediately once no 5-min pending orders remain');
 
+  // ====== เปิด/ปิดรับ Hotel Order ======
+  const el = id => document.getElementById(id);
+  const isHidden = id => el(id).classList.contains('hidden');
+  const posts = () => requests.filter(r => r.options.method === 'POST');
+  const reasonOptions = ['ครัวแน่น / ออเดอร์ล้น', 'อื่นๆ'];
+  const closedState = (closedAt) => ({
+    open: false, closedAt: closedAt.toISOString(), graceEndsAt: new Date(closedAt.getTime() + 600000).toISOString(),
+    reason: 'ครัวแน่น / ออเดอร์ล้น', by: 'ผจก.แนน', reasonOptions
+  });
+
+  context.applyHotelIntake(undefined);
+  assert(isHidden('intake-btn') && isHidden('intake-banner'), 'old Apps Script without the switch hides the button');
+  context.applyHotelIntake({ open: true, reasonOptions });
+  assert(!isHidden('intake-btn') && isHidden('intake-banner'), 'open intake shows the button without a banner');
+
+  context.openIntakeModal();
+  assert(!isHidden('intake-modal') && !isHidden('intake-reason-fields'), 'pausing asks for a reason');
+  const postsBeforeIntake = posts().length;
+  await context.submitIntake();
+  el('intake-reason-select').value = 'อื่นๆ';
+  el('intake-name-input').value = 'ผจก.แนน';
+  el('intake-code-input').value = 'sup-9999';
+  await context.submitIntake();
+  assert.strictEqual(posts().length, postsBeforeIntake, 'missing reason or detail blocks the request');
+
+  el('intake-reason-select').value = 'ครัวแน่น / ออเดอร์ล้น';
+  nextPostResponse = { status: 'error', message: 'Supervisor authorization failed' };
+  await context.submitIntake();
+  assert(/รหัสหัวหน้างานไม่ถูกต้อง/.test(el('intake-error').textContent), 'wrong code shows a Thai error');
+  assert(isHidden('intake-banner') && !isHidden('intake-modal'), 'a refused press does not change the state on screen');
+  assert.strictEqual(el('intake-code-input').value, '', 'wrong code is cleared');
+
+  el('intake-code-input').value = 'sup-9999';
+  nextPostResponse = { status: 'success', changed: true, hotelIntake: closedState(new Date()) };
+  await context.submitIntake();
+  const intakeReq = JSON.parse(posts().at(-1).options.body);
+  assert.deepStrictEqual(
+    [intakeReq.action, intakeReq.open, intakeReq.reason, intakeReq.supervisorName, intakeReq.supervisorCode],
+    ['setHotelIntake', false, 'ครัวแน่น / ออเดอร์ล้น', 'ผจก.แนน', 'sup-9999'], 'pause request carries reason, name and code');
+  assert(isHidden('intake-modal') && !isHidden('intake-banner'), 'confirmed pause shows the banner');
+  assert(/ผจก\.แนน/.test(el('intake-banner-sub').innerText) && /แนบสลิปถึง/.test(el('intake-banner-sub').innerText), 'banner shows who closed it and the grace');
+  assert(!el('intake-banner').classList.contains('is-stale'), 'same-day pause is not flagged as stale');
+
+  context.applyHotelIntake(closedState(new Date(Date.now() - 2 * 86400000)));
+  assert(el('intake-banner').classList.contains('is-stale') && /ค้างจากวันก่อน/.test(el('intake-banner-title').innerText), 'pause left from an earlier day is flagged');
+  assert(!/แนบสลิปถึง/.test(el('intake-banner-sub').innerText), 'grace note disappears after 10 minutes');
+
+  context.openIntakeModal();
+  assert(isHidden('intake-reason-fields'), 'reopening does not ask for a reason');
+  el('intake-name-input').value = 'BOM';
+  el('intake-code-input').value = 'sup-9999';
+  nextPostResponse = { status: 'success', changed: true, hotelIntake: { open: true, reasonOptions } };
+  await context.submitIntake();
+  assert.strictEqual(JSON.parse(posts().at(-1).options.body).open, true, 'reopen request is sent');
+  assert(isHidden('intake-banner'), 'reopening removes the banner');
+
+  context.renderOrders([
+    { orderId: 'PAID-1', room: '1201', source: 'HOTEL', status: 'Preparing', menu: 'Tea (x1)', rowIndex: 80, paidBeforePause: true, bookingMeta: null },
+    { orderId: 'NORMAL-1', room: '1202', source: 'HOTEL', status: 'Preparing', menu: 'Tea (x1)', rowIndex: 81 }
+  ]);
+  assert.strictEqual(el('orders-container').innerHTML.split('จ่ายก่อนปิดรับ').length - 1, 1, 'only the grace order carries the badge');
+
   console.log('KDS print tests passed');
 }
 
