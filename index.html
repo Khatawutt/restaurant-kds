@@ -302,8 +302,11 @@
         .pending-banner.is-alarm .btn-open-inc { background: #FFFDF8; color: #A92C1B; }
 
         .tool-btn.intake-open { background: var(--ok-bg); border-color: #BCD0B6; color: var(--ok); font-weight: 700; }
-        .tool-btn.intake-closed { background: #A92C1B; border-color: #7D1B0E; color: #FFF8F6; font-weight: 700; }
-        .tool-btn.intake-closed:hover { background: #8E2315; border-color: #7D1B0E; }
+        [data-theme="dark"] .tool-btn.intake-open { border-color: #4C6B52; }
+        .tool-btn.intake-closed,
+        [data-theme="dark"] .tool-btn.intake-closed { background: #A92C1B; border-color: #7D1B0E; color: #FFF8F6; font-weight: 700; }
+        .tool-btn.intake-closed:hover,
+        [data-theme="dark"] .tool-btn.intake-closed:hover { background: #8E2315; border-color: #7D1B0E; color: #FFF8F6; }
         .intake-banner {
             display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
             padding: 12px 18px; margin-bottom: 14px; border-radius: 14px;
@@ -1454,6 +1457,13 @@
         }
 
         /* ---------- เปิด/ปิดรับ Hotel Order ---------- */
+        const DEFAULT_HOTEL_INTAKE_REASONS = [
+            'ครัวแน่น / ออเดอร์ล้น',
+            'วัตถุดิบ / เมนูหมด',
+            'พนักงานไม่พอ',
+            'อุปกรณ์ครัวขัดข้อง',
+            'อื่นๆ'
+        ];
         let hotelIntake = null;          // null = Apps Script ยังเป็นรุ่นที่ไม่มีปุ่มนี้ ให้ซ่อนปุ่ม
         let intakeRevision = 0;          // กันคำตอบ getOrders ที่ถามไว้ก่อนกดปุ่มมาทับสถานะใหม่
         let intakeModalTarget = null;    // true = กำลังจะเปิดรับ, false = กำลังจะปิดรับ, null = ไม่ได้เปิดหน้าต่าง
@@ -1468,6 +1478,10 @@
             return date.toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
         }
 
+        function bangkokTime(date) {
+            return date.toLocaleTimeString('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' });
+        }
+
         function intakeClosedText(now) {
             const closedAt = new Date(hotelIntake.closedAt);
             if (isNaN(closedAt)) return { stale: false, since: '' };
@@ -1478,7 +1492,7 @@
                 : minutes < 1440 ? `${Math.floor(minutes / 60)} ชม. ${minutes % 60} นาที`
                 : `${Math.floor(minutes / 1440)} วัน`;
             const [, month, date] = day.split('-');
-            return { stale, since: `ปิดตั้งแต่ ${stale ? `${date}/${month} ` : ''}${formatClock(closedAt)} น. (${elapsed})` };
+            return { stale, since: `ปิดตั้งแต่ ${stale ? `${date}/${month} ` : ''}${bangkokTime(closedAt)} น. (${elapsed})` };
         }
 
         function renderHotelIntake() {
@@ -1503,7 +1517,7 @@
                 info.since,
                 hotelIntake.reason && `เหตุผล: ${hotelIntake.reason}`,
                 hotelIntake.by && `โดย ${hotelIntake.by}`,
-                graceEnds > now && `ยังรับออเดอร์ที่แนบสลิปถึง ${formatClock(graceEnds)} น.`
+                graceEnds > now && `ยังรับออเดอร์ที่แนบสลิปถึง ${bangkokTime(graceEnds)} น.`
             ].filter(Boolean).join(' · ');
         }
 
@@ -1516,7 +1530,10 @@
                 ? 'แขกจะสั่งอาหารได้ทันทีเมื่อกดยืนยัน (ตามเวลาทำการของร้าน)'
                 : 'แขกจะสั่งเพิ่มไม่ได้จนกว่าจะมีคนกดเปิด ระบบไม่เปิดให้เอง ออเดอร์ที่รับไว้แล้วทำต่อตามปกติ และอีก 10 นาทีจะยังรับเฉพาะออเดอร์ที่แนบสลิป';
             document.getElementById('intake-reason-fields').classList.toggle('hidden', opening);
-            const reasons = Array.isArray(hotelIntake.reasonOptions) ? hotelIntake.reasonOptions : [];
+            const rawReasons = Array.isArray(hotelIntake.reasonOptions)
+                ? hotelIntake.reasonOptions.map(r => String(r).trim()).filter(Boolean)
+                : [];
+            const reasons = rawReasons.length ? rawReasons : DEFAULT_HOTEL_INTAKE_REASONS;
             const sel = document.getElementById('intake-reason-select');
             sel.innerHTML = '<option value="">-- เลือกเหตุผล --</option>'
                 + reasons.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');

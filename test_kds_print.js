@@ -524,6 +524,24 @@ async function run() {
   assert.strictEqual(JSON.parse(posts().at(-1).options.body).open, true, 'reopen request is sent');
   assert(isHidden('intake-banner'), 'reopening removes the banner');
 
+  context.applyHotelIntake({ open: true, reasonOptions: [] });
+  context.openIntakeModal();
+  assert(el('intake-reason-select').innerHTML.includes('ครัวแน่น / ออเดอร์ล้น') && el('intake-reason-select').innerHTML.includes('อื่นๆ'), 'empty reasonOptions falls back to default pause reasons');
+  context.closeIntakeModal();
+
+  context.applyHotelIntake({
+    open: false,
+    closedAt: '2026-12-24T07:00:00.000Z',
+    graceEndsAt: '2026-12-24T07:10:00.000Z',
+    reason: 'ครัวแน่น / ออเดอร์ล้น',
+    by: 'ผจก.แนน',
+    reasonOptions: []
+  });
+  const bkkInfo = context.intakeClosedText(new Date('2026-12-24T07:05:00.000Z'));
+  assert.strictEqual(bkkInfo.stale, false, 'same Bangkok day is not stale');
+  assert(bkkInfo.since.includes('14:00 น.'), 'intakeClosedText formats time in Asia/Bangkok');
+  assert(html.includes('[data-theme="dark"] .tool-btn.intake-closed:hover'), 'dark mode preserves red hover tone on closed intake button');
+
   context.renderOrders([
     { orderId: 'PAID-1', room: '1201', source: 'HOTEL', status: 'Preparing', menu: 'Tea (x1)', rowIndex: 80, paidBeforePause: true, bookingMeta: null },
     { orderId: 'NORMAL-1', room: '1202', source: 'HOTEL', status: 'Preparing', menu: 'Tea (x1)', rowIndex: 81 }
