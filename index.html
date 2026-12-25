@@ -2202,9 +2202,20 @@
             `}).join('');
         }
 
+        // วันนัดของคิวจองที่ยังไม่ถึง (yyyy-MM-dd) หรือ '' ถ้าถึงวันแล้ว/ไม่ใช่คิวจอง
+        function earlyArrivalDate(order) {
+            if (orderSource(order) !== 'RESERVATION') return '';
+            const meta = bookingMetaOf(order) || {};
+            const day = (String(meta.iso || order.scheduledFor || '').match(/^\d{4}-\d{2}-\d{2}/) || [''])[0];
+            const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+            return day > today ? day : '';
+        }
+
         async function updateOrderStatus(index, newStatus, reason) {
             const order = pendingOrdersForPrint[index];
             if (!order) return;
+            const earlyDay = newStatus === 'Completed' ? earlyArrivalDate(order) : '';
+            if (earlyDay && !window.confirm(`คิวนี้นัดวันที่ ${earlyDay.split('-').reverse().join('/')} ยังไม่ถึงวันนัด\n\nถ้ากดยืนยัน คิวจะหายจากจอและย้อนกลับบนจอไม่ได้\nลูกค้ามาถึงแล้วจริงหรือไม่?`)) return;
             const key = orderKey(order);
             if (busyOrderKeys.has(key)) return;
 
