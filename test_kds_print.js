@@ -548,6 +548,19 @@ async function run() {
   ]);
   assert.strictEqual(el('orders-container').innerHTML.split('จ่ายก่อนปิดรับ').length - 1, 1, 'only the grace order carries the badge');
 
+  // กด "ลูกค้ามาถึงแล้ว" ก่อนวันนัดต้องยืนยันก่อน เพราะคิวจะหายจากจอ
+  const bkkDay = offset => new Date(Date.now() + offset * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+  const arrivalOrder = day => ({ orderId: 'RT-E1', room: 'R1', source: 'RESERVATION', status: 'Scheduled', menu: 'x', rowIndex: 90, scheduledFor: day + ' 17:00', bookingMeta: { iso: day } });
+  assert.strictEqual(context.earlyArrivalDate(arrivalOrder(bkkDay(2))), bkkDay(2), 'future booking is flagged');
+  assert.strictEqual(context.earlyArrivalDate(arrivalOrder(bkkDay(0))), '', 'booking due today is not flagged');
+  context.renderOrders([arrivalOrder(bkkDay(2))]);
+  confirmResult = false;
+  const confirmsBefore = confirmCalls, earlyPosts = posts().length;
+  await context.updateOrderStatus(0, 'Completed');
+  assert.strictEqual(confirmCalls, confirmsBefore + 1, 'early arrival asks for confirmation');
+  assert.strictEqual(posts().length, earlyPosts, 'declining keeps the booking');
+  confirmResult = true;
+
   console.log('KDS print tests passed');
 }
 
