@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#FCF9F1">
     <title>KDS Kitchen Display System</title>
+    <script data-theme-init>
+        // ใช้ธีมที่เครื่องนี้เลือกไว้ก่อนวาดหน้าจอ เพื่อไม่ให้จอกะพริบสีสว่าง
+        try {
+            if (localStorage.getItem('kds_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        } catch (e) {}
+    </script>
     <link rel="icon" type="image/png" href="assets/mana-mark-gold.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,7 +80,7 @@
         .stat.is-late .num { color: var(--late); }
         .stat.clock { min-width: 132px; }
         .stat.clock .num { font-size: 30px; }
-        .stat.clock .live { justify-content: center; white-space: nowrap; }
+        .stat.clock .live { display: flex; justify-content: center; white-space: nowrap; }
 
         .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .tool-btn {
@@ -90,7 +96,7 @@
         .tool-btn svg { width: 16px; height: 16px; }
 
         .live { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
-        .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(94,127,98,.18); }
+        .live-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(94,127,98,.18); }
         .live.is-offline .live-dot { background: var(--late); box-shadow: 0 0 0 3px rgba(181,82,59,.18); }
 
         .alert {
@@ -466,11 +472,78 @@
             body { padding: 12px; }
             .topbar { position: static; }
             .brand-divider, .brand-sub { display: none; }
-            .stats { width: 100%; }
-            .stat { flex: 1; }
+            .stats { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat, .stat.clock { min-width: 0; }
             #orders-container { grid-template-columns: 1fr; }
             .inc-info-grid, .inc-opts { grid-template-columns: 1fr; }
         }
+
+        /* ---------- ธีมมืด (น้ำตาลเข้ม–แชมเปญโกลด์) เปิดด้วยปุ่ม "ธีมมืด" ---------- */
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --ivory: #120C09;
+            --ivory-2: #1A120E;
+            --card: #2A1D18;
+            --field: #1A120E;
+            --ink: #F6EBD6;
+            --ink-btn: #FFEBB5; /* พื้นปุ่มหลักสีแชมเปญ คู่กับตัวอักษร --pale-gold สีเข้ม */
+            --pale-gold: #2A1D18;
+            --body: #E2D5C3;
+            --muted: #B3A08E;
+            --line: #46342A;
+            --gold: #E3BB83;
+            --gold-text: #FFEBB5;
+            --warn: #F2B65A;
+            --warn-bg: #45301A;
+            --warn-text: #FFD08A;
+            --late: #FF9A86;
+            --late-bg: #4A231B;
+            --late-text: #FFC4B7;
+            --late-line: #7D4033;
+            --ok: #A5D3AE;
+            --ok-bg: #26382A;
+            --info: #B9D8F2;
+            --info-bg: #1F3042;
+            --info-line: #36536E;
+        }
+        [data-theme="dark"] body {
+            background:
+                radial-gradient(1200px 500px at 15% -10%, rgba(227, 187, 131, .08), transparent 60%),
+                var(--ivory) fixed;
+        }
+        [data-theme="dark"] .topbar { background: rgba(42, 29, 24, .94); box-shadow: 0 12px 32px rgba(0, 0, 0, .35); }
+        [data-theme="dark"] :is(.order-card, .modal-panel) { box-shadow: 0 10px 28px -16px rgba(0, 0, 0, .8); }
+        [data-theme="dark"] .modal-backdrop { background: rgba(8, 5, 3, .72); }
+        [data-theme="dark"] :is(.tool-btn, .btn-print, .badge-slip) { border-color: #6A5040; }
+        [data-theme="dark"] :is(.tool-btn, .btn-print):hover { background: #3A2A22; border-color: var(--gold); }
+        [data-theme="dark"] .tool-btn.attention { border-color: var(--ink-btn); }
+        [data-theme="dark"] :is(.tool-btn.attention, .btn-done):hover { background: #FFF3CF; }
+        [data-theme="dark"] :is(.btn-print, .badge-slip, .kpi, .icon-x, .inc-nav button, .inc-slip-box, .inc-items-box, .inc-mode-opt, .month-selector select) { background: var(--field); color: var(--ink); }
+        [data-theme="dark"] :is(.inc-field input, .inc-field select, .inc-field textarea) { background: #120C09; border-color: #6A5040; }
+        [data-theme="dark"] :is(.inc-info-grid, .inc-opts, .sup-ack) { background: #211712; }
+        [data-theme="dark"] .kpi.total { background: var(--ink-btn); }
+        [data-theme="dark"] .kpi.is-warn { background: var(--warn-bg); border-color: #7A5A2C; }
+        [data-theme="dark"] .kpi.is-late { background: var(--late-bg); border-color: var(--late-line); }
+        [data-theme="dark"] .card-foot { background: rgba(18, 12, 9, .28); }
+        [data-theme="dark"] :is(.menu-item-row, .report-table td) { border-bottom-color: var(--line); }
+        [data-theme="dark"] :is(.qty.is-one, .menu-item-row.is-cancelled .qty) { background: #43322A; }
+        [data-theme="dark"] :is(.alert, .notice.is-block, .sup-summary) { color: var(--late-text); }
+        [data-theme="dark"] :is(.alert, .stat.is-late, .order-card.level-late, .btn-cancel, .item-cancel, .sup-panel) { border-color: var(--late-line); }
+        [data-theme="dark"] :is(.item-note, .notice, .report-status.open, .timer.level-warn, .status-pill.st-pending, .stat.is-pending .num, .pending-banner:not(.is-alarm)) { color: var(--warn-text); }
+        [data-theme="dark"] :is(.stat.is-pending, .pending-banner:not(.is-alarm), .order-card.st-pending) { border-color: #8A6630; }
+        [data-theme="dark"] .timer.level-late { background: #B5523B; }
+        [data-theme="dark"] .stat.is-alarm { background: #B5523B; border-color: #B5523B; }
+        [data-theme="dark"] .qtab.is-urgent .qtab-cnt { background: #B5523B; }
+        [data-theme="dark"] .qtab-cnt { background: rgba(255, 235, 181, .14); }
+        [data-theme="dark"] .qtab.is-on .qtab-cnt { background: rgba(42, 29, 24, .16); }
+        [data-theme="dark"] .src-pill.is-on { background: #43322A; }
+        [data-theme="dark"] :is(.src-badge:not(.is-res), .badge-shop) { background: #43322A; color: var(--gold-text); border-color: #6A5040; }
+        [data-theme="dark"] :is(.src-badge.is-res, .badge-room, .booking-strip, .status-pill.st-scheduled) { background: var(--info-bg); color: var(--info); border-color: var(--info-line); }
+        [data-theme="dark"] :is(.status-pill.st-preparing, .status-pill.st-ready) { background: var(--ok-bg); color: var(--ok); }
+        [data-theme="dark"] :is(.tool-btn, .report-status).is-on,
+        [data-theme="dark"] :is(.close-shift, .close-month).is-closed { border-color: #4C6B52; }
+        [data-theme="dark"] .btn-cancel-tiny { color: #D9A595; border-color: #7D5A4E; opacity: .85; }
+        [data-theme="dark"] .btn-cancel-tiny:hover { color: var(--late); }
 
         /* ---------- Bar print ticket (unchanged layout) ---------- */
         #print-ticket { display: none; }
@@ -563,6 +636,10 @@
             </button>
             <button onclick="openReservationSheet()" title="เปิดชีตคิวจองโต๊ะสาขารัชโยธิน" class="tool-btn">
                 <span>📅</span> <span>ชีตจองคิว</span>
+            </button>
+            <button id="theme-btn" onclick="toggleTheme()" title="สลับสีหน้าจอ (จำค่าไว้เฉพาะเครื่องนี้)" class="tool-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+                <span id="theme-label">ธีมมืด</span>
             </button>
             <button onclick="toggleFullscreen()" title="เต็มจอ" class="tool-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -795,6 +872,7 @@
         const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1cqtqFcxvCM_l6aZpkscfP76ndsg5RyM7Qv92-Qmb_EU/edit?gid=1306309405#gid=1306309405';
         const RESERVATION_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1T-gB3TEeho61NTtK35bBNTmsML5DL8dm7s956yqu1n8/edit?gid=0#gid=0';
         const SHEET_URL_KEY = 'kds_sheet_url';
+        const THEME_KEY = 'kds_theme';
         // เกณฑ์เวลารอ (นาที): เหลือง = เริ่มช้า, แดง = เกินเวลา, 5 นาที = แจ้งเตือนรอยืนยันความดังสุด 1 นาที
         const WARN_MINUTES = 10;
         const LATE_MINUTES = 20;
@@ -1290,6 +1368,27 @@
             document.getElementById('audio-btn').className = 'tool-btn is-on';
             document.getElementById('audio-icon').innerText = '🔊';
             document.getElementById('audio-status').innerText = 'เสียงเตือนเปิดอยู่';
+        }
+
+        // ธีมสี: ค่าเริ่มต้นคือสว่าง แต่ละเครื่องเลือกและจำค่าของตัวเอง
+        function applyTheme(theme) {
+            const dark = theme === 'dark';
+            const root = document.documentElement;
+            if (root && root.setAttribute) root.setAttribute('data-theme', dark ? 'dark' : 'light');
+            const meta = document.querySelector && document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', dark ? '#120C09' : '#FCF9F1');
+            document.getElementById('theme-label').innerText = dark ? 'ธีมสว่าง' : 'ธีมมืด';
+        }
+
+        function savedTheme() {
+            try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; }
+        }
+
+        function toggleTheme() {
+            const root = document.documentElement;
+            const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+            applyTheme(next);
         }
 
         function toggleFullscreen() {
@@ -2500,6 +2599,7 @@
             if (audioContext && audioContext.state === 'suspended') audioContext.resume();
         });
 
+        applyTheme(savedTheme());
         updateClock();
         setInterval(updateClock, 15000);
         fetchOrders();

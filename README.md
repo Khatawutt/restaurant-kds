@@ -32,3 +32,7 @@ Kitchen display for in-room dining orders.
 ปุ่มซ้ายสุดบนแถบเครื่องมือ ใช้ได้เฉพาะ Supervisor/BOM โดยกรอกชื่อและรหัสหัวหน้างาน (`SUPERVISOR_CANCEL_CODE` ใน Apps Script ซึ่งต้องต่างจาก `KDS_ACTION_TOKEN`) ทุกครั้ง ระหว่างปิดรับจะมีแถบแดงค้างอยู่จนกว่าจะมีคนกดเปิด ปุ่มจะไม่แสดงถ้า Apps Script ที่ใช้งานยังเป็นรุ่นเก่า
 
 Run the local print behavior checks with `node test_kds_print.js`.
+
+## Display theme
+
+The kitchen screen opens in the light MANA theme. The **ธีมมืด** button switches that device to the dark brown and champagne gold theme and remembers the choice in the browser (`kds_theme`). Printed tickets are the same in both themes.
