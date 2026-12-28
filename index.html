@@ -823,7 +823,14 @@
       <div class="modal-panel inc-panel" style="max-height:92vh;overflow:auto">
         <div class="modal-head"><div><div class="room-label">HOTEL ORDER · เมนูไม่พร้อมจำหน่าย</div><h2 id="bill-edit-title">แก้ไขบิล</h2></div><button class="icon-x" type="button" onclick="closeBillEdit()">✕</button></div>
         <div id="bill-edit-summary" class="sup-summary" style="background:#F7F4EB;color:var(--ink)"></div>
-        <div class="sup-form" id="bill-edit-form">
+        <div class="sup-form" id="bill-edit-unlock">
+          <div class="inc-field"><label for="bill-edit-supervisor">ชื่อหัวหน้างาน</label><input id="bill-edit-supervisor" maxlength="60" autocomplete="off"></div>
+          <div class="inc-field"><label for="bill-edit-code">รหัสหัวหน้างาน (ครั้งเดียวต่อบิล)</label><input id="bill-edit-code" type="password" autocomplete="off"></div>
+          <button id="bill-edit-unlock-btn" class="btn btn-done" type="button" onclick="unlockBillEdit()">ปลดล็อกบิลนี้</button>
+          <small>แก้ไขได้หลายรายการในบิลเดียวกัน · ล็อกอัตโนมัติเมื่อจบงานหรือครบ 10 นาที</small>
+        </div>
+        <div id="bill-edit-unlocked" class="sup-summary hidden" style="background:#E2F0E9;color:#205746">ปลดล็อกบิลนี้แล้ว</div>
+        <div class="sup-form hidden" id="bill-edit-form">
           <div class="inc-field"><label for="bill-edit-item">เลือกรายการที่ไม่พร้อมจำหน่าย</label><select id="bill-edit-item" onchange="billEditItemChanged()"></select></div>
           <div class="inc-mode-row">
             <label class="inc-mode-opt"><input type="radio" name="bill-edit-mode" value="replace" checked onchange="billEditModeChanged()"> เปลี่ยนเมนูเป็น…</label>
@@ -843,12 +850,11 @@
             <label class="sup-ack"><input id="bill-edit-customer" type="checkbox">ตรวจราคาเดิมจากบิล และลูกค้าตกลงรายการใหม่แล้ว</label>
             <label class="sup-ack hidden" id="bill-edit-payment-wrap"><input id="bill-edit-payment" type="checkbox"><span id="bill-edit-payment-text">จัดการส่วนต่างกับลูกค้าเรียบร้อยแล้ว (ระบบไม่คืนเงินเอง)</span></label>
             <label class="sup-ack hidden" id="bill-edit-kitchen-wrap"><input id="bill-edit-kitchen" type="checkbox">แจ้งครัว/บาร์ให้หยุดรายการเดิมและทำรายการใหม่ตามที่ตกลงแล้ว (ไม่พิมพ์ซ้ำอัตโนมัติ)</label>
-            <div class="inc-field"><label for="bill-edit-supervisor">ชื่อหัวหน้างาน</label><input id="bill-edit-supervisor" maxlength="60" autocomplete="off"></div>
-            <div class="inc-field"><label for="bill-edit-code">รหัสหัวหน้างาน</label><input id="bill-edit-code" type="password" autocomplete="off"></div>
+
           </div>
         </div>
         <div id="bill-edit-error" class="alert hidden"></div>
-        <div class="modal-foot"><button class="btn btn-print" type="button" onclick="closeBillEdit()">กลับ</button><button id="bill-edit-submit" class="btn btn-done" type="button" onclick="submitBillEdit()" disabled>บันทึกเฉพาะรายการนี้</button></div>
+        <div class="modal-foot"><button class="btn btn-print" type="button" onclick="closeBillEdit()">จบงาน</button><button id="bill-edit-submit" class="btn btn-done" type="button" onclick="submitBillEdit()" disabled>บันทึกเฉพาะรายการนี้</button></div>
       </div>
     </div>
 
@@ -2370,7 +2376,8 @@
         }
 
         /* ---------- Edit only one menu line of an existing hotel bill ---------- */
-        let billEditContext = null, billEditMenus = [], billEditQuote = null, billEditBusy = false;
+        let billEditContext = null, billEditMenus = [], billEditQuote = null, billEditBusy = false, billEditSession = null;
+        let billEditExpiryTimer = null;
         function billEditEl(id) { return document.getElementById('bill-edit-' + id); }
         function canBillEdit(order) {
             return order && orderSource(order)==='HOTEL' && !!order.orderId && Array.isArray(order.items) &&
@@ -2386,7 +2393,7 @@
         }
         function invalidateBillEditQuote() {
             billEditQuote=null;billEditEl('quote').classList.add('hidden');billEditEl('confirm-fields').classList.add('hidden');
-            billEditEl('submit').disabled=true;billEditEl('code').value='';
+            billEditEl('submit').disabled=true;
             ['customer','payment','kitchen'].forEach(k=>billEditEl(k).checked=false);
         }
         function selectedBillEditItem() {
@@ -2423,20 +2430,48 @@
             const m=billEditMenus.find(x=>x.id===billEditEl('menu').value);
             billEditEl('doneness-wrap').classList.toggle('hidden',!(m&&m.needsDoneness));billEditEl('doneness').value='';invalidateBillEditQuote();
         }
-        async function openBillEdit(key) {
-            const order=lastOrders.find(o=>orderKey(o)===key);
-            if(!canBillEdit(order) || billEditBusy) return;
-            if(!getActionToken()) return;
-            billEditContext=order;billEditMenus=[];billEditEl('summary').textContent='ห้อง '+(order.room||'-')+' · '+order.orderId+' · ยอดเดิม ฿'+formatPrice(order.price);
+        function populateBillEditOrder(order) {
+            billEditContext=order;
+            billEditEl('summary').textContent='ห้อง '+(order.room||'-')+' · '+order.orderId+' · ยอดบิล ฿'+formatPrice(order.price);
             billEditEl('item').innerHTML=order.items.filter(i=>['pending','preparing','ready'].includes(String(i.status||'').toLowerCase())&&Number(i.rowIndex)>1&&Number(i.quantity)>0)
                 .map(i=>'<option value="'+Number(i.rowIndex)+'">'+escapeHtml(i.name)+' ×'+Number(i.quantity)+'</option>').join('');
-            billEditEl('supervisor').value='';billEditEl('note').value='';billEditEl('menu-search').value='';billEditEl('menu').innerHTML='<option value="">กำลังโหลดเมนู...</option>';
+            billEditEl('note').value='';billEditEl('menu-search').value='';
             document.querySelector('input[name="bill-edit-mode"][value="replace"]').checked=true;
-            billEditEl('modal').classList.remove('hidden');billEditItemChanged();
-            try {
-                const res=await postAction({action:'getBillEditCatalog',token:getActionToken()},'โหลดเมนูไม่สำเร็จ');
-                if (billEditContext===order) {billEditMenus=Array.isArray(res.items)?res.items:[];if(billEditMode()==='replace'&&!billEditBusy)filterBillEditMenus();}
-            } catch(e) {if(billEditContext===order) billEditError(e.message+' (ยังเลือกยกเลิกรายการได้)');}
+            billEditItemChanged();if(billEditMenus.length)filterBillEditMenus();
+        }
+        function resetBillEditUnlock() {
+            billEditSession=null;
+            if(billEditExpiryTimer){clearTimeout(billEditExpiryTimer);billEditExpiryTimer=null;}
+            invalidateBillEditQuote();
+            billEditEl('unlock').classList.remove('hidden');billEditEl('unlocked').classList.add('hidden');billEditEl('unlocked').textContent='ปลดล็อกบิลนี้แล้ว';
+            billEditEl('form').classList.add('hidden');billEditEl('code').value='';
+        }
+        async function openBillEdit(key) {
+            const order=lastOrders.find(o=>orderKey(o)===key);
+            if(!canBillEdit(order)||billEditBusy)return;
+            if(!getActionToken())return;
+            if(billEditContext)closeBillEdit();
+            billEditMenus=[];billEditEl('supervisor').value='';billEditEl('menu').innerHTML='<option value="">กำลังโหลดเมนู...</option>';
+            resetBillEditUnlock();populateBillEditOrder(order);billEditError('');
+            billEditEl('modal').classList.remove('hidden');
+        }
+        function sessionValid() {
+            if(billEditSession&&billEditSession.expiresAt>Date.now())return true;
+            resetBillEditUnlock();billEditError('หมดเวลา กรุณาปลดล็อกบิลนี้อีกครั้ง');return false;
+        }
+        async function unlockBillEdit() {
+            if(!billEditContext||billEditBusy)return;
+            const order=billEditContext,token=getActionToken(),code=billEditEl('code').value.trim(),name=billEditEl('supervisor').value.trim();
+            if(!token||!code||!name){billEditError('กรอกชื่อและรหัสหัวหน้างาน');return;}
+            billEditBusy=true;billEditEl('unlock-btn').disabled=true;billEditError('');
+            try{
+                const r=await postAction({action:'unlockHotelBillEdit',token,orderId:String(order.orderId),sheetName:order.sheetName,supervisorCode:code,supervisorName:name},'ปลดล็อกไม่สำเร็จ');
+                billEditSession={token:r.billEditSession,expiresAt:Number(r.expiresAt)};
+                billEditEl('code').value='';billEditEl('unlock').classList.add('hidden');billEditEl('unlocked').classList.remove('hidden');billEditEl('form').classList.remove('hidden');
+                billEditExpiryTimer=setTimeout(()=>{if(!billEditBusy&&billEditContext&&!sessionValid())return;},Math.max(0,billEditSession.expiresAt-Date.now())+100);
+                try{const menus=await postAction({action:'getBillEditCatalog',token},'โหลดเมนูไม่ได้');billEditMenus=Array.isArray(menus.items)?menus.items:[];filterBillEditMenus();}
+                catch(e){billEditError(e.message+' (ยังเลือกยกเลิกรายการได้)');}
+            }catch(e){billEditError(e.message);}finally{billEditBusy=false;billEditEl('unlock-btn').disabled=false;billEditEl('code').value='';}
         }
         function openBillEditFromIncoming() {
             const pending=unconfirmedPendingOrders();
@@ -2445,13 +2480,15 @@
         }
         function closeBillEdit() {
             if(billEditBusy)return;
-            billEditEl('modal').classList.add('hidden');billEditEl('code').value='';billEditContext=null;billEditQuote=null;
+            const o=billEditContext, session=billEditSession;
+            resetBillEditUnlock();billEditEl('modal').classList.add('hidden');billEditContext=null;billEditQuote=null;
+            if(o&&session){const token=getActionToken();if(token)postAction({action:'lockHotelBillEdit',token,orderId:String(o.orderId),sheetName:o.sheetName,billEditSession:session.token},'ล็อกบิลไม่สำเร็จ').catch(()=>{});}
         }
         function billEditPayload() {
             const item=selectedBillEditItem();
             if(!item || !billEditContext) throw new Error('เลือกรายการที่ต้องการแก้ไข');
             return {orderId:String(billEditContext.orderId),sheetName:billEditContext.sheetName,source:'HOTEL',rowIndex:Number(item.rowIndex),
-                expectedName:String(item.name),expectedQuantity:Number(item.quantity),mode:billEditMode(),
+                expectedName:String(item.name),expectedQuantity:Number(item.quantity),mode:billEditMode(),billEditSession:billEditSession&&billEditSession.token,
                 oldUnitPrice:billEditEl('old-price').value,replacementId:billEditEl('menu').value,doneness:billEditEl('doneness').value,newNote:billEditEl('note').value};
         }
         function setBillEditBusy(busy) {
@@ -2465,7 +2502,7 @@
             }
         }
         async function previewBillEdit() {
-            if(billEditBusy||!billEditContext)return;
+            if(billEditBusy||!billEditContext||!sessionValid())return;
             invalidateBillEditQuote();billEditError('');
             let payload;try{payload=billEditPayload();}catch(e){billEditError(e.message);return;}
             const token=getActionToken();if(!token)return;
@@ -2485,18 +2522,20 @@
             }catch(e){billEditError(e.message);}finally{setBillEditBusy(false);}
         }
         async function submitBillEdit() {
-            if(billEditBusy||!billEditQuote||!billEditContext)return;
+            if(billEditBusy||!billEditQuote||!billEditContext||!sessionValid())return;
             const q=billEditQuote, token=getActionToken();if(!token)return;
             let payload;try{payload=billEditPayload();}catch(e){billEditError(e.message);return;}
-            const code=billEditEl('code').value.trim(), supervisor=billEditEl('supervisor').value.trim();
-            if(!code||!supervisor||!billEditEl('customer').checked||(q.delta!==0&&!billEditEl('payment').checked)||(q.kitchenReview&&!billEditEl('kitchen').checked)){billEditError('กรอกข้อมูลและยืนยันรายการให้ครบก่อนบันทึก');return;}
+            if(!billEditEl('customer').checked||(q.delta!==0&&!billEditEl('payment').checked)||(q.kitchenReview&&!billEditEl('kitchen').checked)){billEditError('กรอกข้อมูลและยืนยันรายการให้ครบก่อนบันทึก');return;}
             const key=orderKey(billEditContext);if(busyOrderKeys.has(key))return;busyOrderKeys.add(key);setBillEditBusy(true);
             try{
-                await postAction({...payload,action:'editHotelBill',token,supervisorCode:code,supervisorName:supervisor,customerConfirmed:true,
+                await postAction({...payload,action:'editHotelBill',token,customerConfirmed:true,
                     paymentConfirmed:billEditEl('payment').checked,kitchenConfirmed:billEditEl('kitchen').checked,
                     expectedRevision:q.revision,expectedNewTotal:q.newTotal},'แก้ไขบิลไม่สำเร็จ');
-                setBillEditBusy(false);closeBillEdit();showKdsToast('แก้ไขรายการและยอดบิลเรียบร้อย');await fetchOrders();
-            }catch(e){billEditEl('code').value='';billEditError(e.message+' หากไม่แน่ใจให้รีเฟรชตรวจบิลก่อนลองใหม่');invalidateBillEditQuote();}
+                showKdsToast('แก้ไขรายการและยอดบิลเรียบร้อย');await fetchOrders();
+                setBillEditBusy(false);const updated=lastOrders.find(o=>orderKey(o)===key);
+                if(!canBillEdit(updated)){closeBillEdit();return;}
+                populateBillEditOrder(updated);billEditError('');billEditEl('unlocked').textContent='แก้ไขสำเร็จ · เลือกรายการต่อไป หรือกดจบงาน';
+            }catch(e){billEditError(e.message+' หากไม่แน่ใจให้รีเฟรชตรวจบิลก่อนลองใหม่');invalidateBillEditQuote();if(/หมดเวลา|ปลดล็อก/.test(e.message))resetBillEditUnlock();}
             finally{busyOrderKeys.delete(key);setBillEditBusy(false);}
         }
 
